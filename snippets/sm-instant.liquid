@@ -51,3 +51,35 @@
     new MutationObserver(function () { var el = document.querySelector('.sm-more'); if (el && !el.dataset.armed) { el.dataset.armed = 1; busy = false; init(); } }).observe(document.documentElement, { childList: true, subtree: true });
   })();
 </script>
+<script>
+  /* Warm-up: after the page has shown and the browser is idle, fetch the pages a shopper is most likely to open next
+     (menu, categories, the first products on screen) so tapping them opens instantly. Good connections only. */
+  (function () {
+    var c = navigator.connection || {};
+    if (c.saveData || /(^|-)2g|3g/.test(c.effectiveType || '') || (c.downlink && c.downlink < 1.5)) return;
+    function urls() {
+      var seen = {}, out = [], here = location.pathname;
+      var sel = '.header__inline-menu a[href], .menu-drawer__menu a[href], .sm-rail__card[href], .sm-hc__slide[href], .sm-card__title a[href], .sm-nav__item[href]';
+      document.querySelectorAll(sel).forEach(function (a) {
+        if (out.length >= 16) return;
+        if (a.origin !== location.origin || a.target === '_blank') return;
+        var u = a.pathname;
+        if (u === here || seen[u] || /^\/(cart|checkout|account|apps|search)/.test(u)) return;
+        seen[u] = 1; out.push(u);
+      });
+      return out;
+    }
+    function warm() {
+      var list = urls(); if (!list.length) return;
+      if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+        var s = document.createElement('script'); s.type = 'speculationrules';
+        s.textContent = JSON.stringify({ prefetch: [{ source: 'list', urls: list, eagerness: 'immediate' }] });
+        document.head.appendChild(s);
+      } else {
+        list.slice(0, 10).forEach(function (u) { var l = document.createElement('link'); l.rel = 'prefetch'; l.href = u; document.head.appendChild(l); });
+      }
+    }
+    function later() { setTimeout(function () { (window.requestIdleCallback || function (f) { setTimeout(f, 1) })(warm, { timeout: 3000 }); }, 1200); }
+    if (document.readyState === 'complete') later(); else window.addEventListener('load', later);
+  })();
+</script>

@@ -477,3 +477,7 @@ cart-items .price, cart-drawer .price, .cart__footer .totals__total-value { lett
 .sm-low__hint { font-weight: 500; opacity: .85; }
 @keyframes smLowPulse { 70% { box-shadow: 0 0 0 7px rgba(214, 84, 48, 0); } 100% { box-shadow: 0 0 0 0 rgba(214, 84, 48, 0); } }
 @media (prefers-reduced-motion: reduce) { .sm-low__dot { animation: none; } }
+/* readable greys (WCAG AA contrast on ivory) */
+.sm-stars__count { color: rgb(110, 92, 103); }
+.sm-tabs__tab { color: rgb(116, 96, 108); }
+.sm-tabs__tab.is-on { color: var(--sm-ink); }

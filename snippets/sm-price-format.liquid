@@ -1,15 +1,24 @@
 <script>
   (function () {
     if (window.__smPrice) return; window.__smPrice = true;
-    var RX = /Rs\.\s?([0-9][0-9,]*)(\.([0-9]{2}))?/g;
+    /* "Rs.2,999.00" -> "Rs 2,999". Looks only at text that changed, never re-scans the whole page. */
+    var RX = /Rs\.\s?([0-9][0-9,]*)(\.([0-9]{2}))?/g, SKIP = /^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT)$/;
+    function fmt(m, a, b, c) { return 'Rs ' + a + (c && c !== '00' ? '.' + c : ''); }
+    function fixText(n) { var p = n.parentNode; if (p && !SKIP.test(p.nodeName) && n.nodeValue.indexOf('Rs.') > -1) { var v = n.nodeValue.replace(RX, fmt); if (v !== n.nodeValue) n.nodeValue = v; } }
     function clean(root) {
-      var w = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { var t = n.parentNode && n.parentNode.nodeName; if (t === 'SCRIPT' || t === 'STYLE' || t === 'TEXTAREA' || t === 'NOSCRIPT') return NodeFilter.FILTER_REJECT; return /Rs\.\s?[0-9]/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP; } }), n, list = [];
-      while ((n = w.nextNode())) list.push(n);
-      list.forEach(function (n) { n.nodeValue = n.nodeValue.replace(RX, function (m, a, b, c) { return 'Rs ' + a + (c && c !== '00' ? '.' + c : ''); }); });
+      if (!root) return;
+      if (root.nodeType === 3) return fixText(root);
+      if (root.nodeType !== 1 || SKIP.test(root.nodeName) || (root.textContent || '').indexOf('Rs.') < 0) return;
+      var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list = [];
+      while ((n = w.nextNode())) if (n.nodeValue.indexOf('Rs.') > -1) list.push(n);
+      list.forEach(fixText);
     }
-    var queued = false;
-    function queue() { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; clean(); }); }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { clean(); }); else clean();
-    new MutationObserver(queue).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+    var pending = [], queued = false;
+    function flush() { queued = false; var l = pending; pending = []; for (var i = 0; i < l.length; i++) if (l[i].isConnected) clean(l[i]); }
+    new MutationObserver(function (recs) {
+      for (var i = 0; i < recs.length; i++) { var r = recs[i]; if (r.type === 'characterData') pending.push(r.target); else for (var j = 0; j < r.addedNodes.length; j++) pending.push(r.addedNodes[j]); }
+      if (pending.length && !queued) { queued = true; requestAnimationFrame(flush); }
+    }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { clean(document.body); }); else clean(document.body);
   })();
 </script>

@@ -32,6 +32,7 @@
       -%}
       <link rel="preload" as="image" fetchpriority="high" imagesrcset="{{ sm_lcp_set | strip | remove_last: ',' }}" imagesizes="(min-width: 1232px) 1200px, (min-width: 768px) calc(100vw - 32px), 75vw">
     {%- endif -%}
+
     <link rel="preload" as="font" href="{{ 'sm-manrope-var.woff2' | file_url }}" type="font/woff2" crossorigin>
     <link rel="preload" as="font" href="{{ 'sm-cormorant-600.woff2' | file_url }}" type="font/woff2" crossorigin>
 

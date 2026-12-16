@@ -78,8 +78,9 @@
         ag.appendChild(box);
       }
     }
-    var q = false;
-    function queue() { if (q) return; q = true; requestAnimationFrame(function () { q = false; fix(); form(); }); }
+    /* run at most every 120 ms, and only when the order form or a checkout button is on the page */
+    var q = 0;
+    function queue() { if (q) return; q = setTimeout(function () { q = 0; if (!document.querySelector('.es-popup-button, #easysell, .shipping-container, .es-cta-btn, #es-sticky')) return; fix(); form(); }, 120); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fix); else fix();
     new MutationObserver(queue).observe(document.documentElement, { childList: true, subtree: true });
   })();

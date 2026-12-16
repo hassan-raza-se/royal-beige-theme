@@ -216,3 +216,14 @@ h1, h2, h3, .h0, .h1, .h2, .h3 { letter-spacing: 0; }
   .header__menu-item { font-size: 13.5px; padding: 1.2rem 0.7rem; }
   .header__inline-menu .list-menu--inline { gap: 0; }
 }
+/* ===== Product page on desktop ===== */
+@media screen and (min-width: 990px) {
+  /* photos stay in view while the shopper reads the details */
+  .product__media-wrapper media-gallery { position: sticky; top: 2.4rem; display: block; }
+  .product__title h1 { font-size: 34px; line-height: 1.12; }
+  /* description: text and key features first, extra pictures after them */
+  .product__info-wrapper .sm-desc { display: flex; flex-direction: column; }
+  .product__info-wrapper .sm-desc__media { order: 3; margin-top: 18px; }
+  .product__info-wrapper .sm-desc__overview { order: 1; }
+  .product__info-wrapper .sm-desc__features { order: 2; }
+}

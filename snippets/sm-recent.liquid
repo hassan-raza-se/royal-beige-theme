@@ -1,0 +1,24 @@
+{%- comment -%} Recently viewed products: kept only in the shopper's own browser (localStorage). {%- endcomment -%}
+<script>
+  (function () {
+    var K = 'smRecent', L = [];
+    try { L = JSON.parse(localStorage.getItem(K) || '[]') || []; } catch (e) { L = []; }
+    {%- if request.page_type == 'product' -%}
+    var cur = { u: {{ product.url | json }}, t: {{ product.title | json }}, p: {{ product.price | money_without_trailing_zeros | json }}, i: {{ product.featured_media.preview_image | image_url: width: 240 | json }} };
+    {%- else -%}
+    var cur = null;
+    {%- endif -%}
+    var show = L.filter(function (x) { return x && x.u && (!cur || x.u !== cur.u); }).slice(0, 8);
+    if (cur) { L = [cur].concat(L.filter(function (x) { return x && x.u !== cur.u; })).slice(0, 10); try { localStorage.setItem(K, JSON.stringify(L)); } catch (e) {} }
+    {%- if request.page_type == 'product' or request.page_type == 'index' -%}
+    if (show.length < 2) return;
+    var at = document.querySelector('.shopify-section[id$="__sm_promise"]'); if (!at) return;
+    function esc(s) { return String(s || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    var box = document.createElement('section'); box.className = 'sm-recent'; box.setAttribute('aria-label', 'Recently viewed');
+    box.innerHTML = '<div class="sm-recent__in"><h2 class="sm-recent__h">Recently viewed</h2><ul class="sm-recent__list">' + show.map(function (x) {
+      return '<li><a class="sm-recent__item" href="' + esc(x.u) + '">' + (x.i ? '<img src="' + esc(x.i) + '" alt="" width="120" height="120" loading="lazy" decoding="async">' : '') + '<span class="sm-recent__t">' + esc(x.t) + '</span><span class="sm-recent__p">' + esc(x.p) + '</span></a></li>';
+    }).join('') + '</ul></div>';
+    at.parentNode.insertBefore(box, at);
+    {%- endif -%}
+  })();
+</script>

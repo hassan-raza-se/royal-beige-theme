@@ -238,3 +238,8 @@ h1, h2, h3, .h0, .h1, .h2, .h3 { letter-spacing: 0; }
   [id^="sm-rail-"] .sm-rail__track:has(> .sm-rail__card:nth-child(8)) > .sm-rail__card { flex: 0 0 150px !important; width: 150px !important; }
   [id^="sm-rail-"]:has(.sm-rail__card:nth-child(8)) .sm-rail__bar { display: block !important; }
 }
+/* About this product: short, elegant lead with a gold hairline */
+.sm-desc__overview { padding: 2px 0 2px 16px; border-left: 2px solid rgb(217, 172, 104); }
+.sm-desc__overview .sm-desc__text { font-size: 15.5px; line-height: 1.75; color: rgb(60, 42, 53); }
+.sm-desc__overview .sm-desc__text p:first-child::first-line { color: rgb(43, 15, 33); font-weight: 600; }
+.sm-desc__h { font-size: 12px; letter-spacing: .16em; color: rgb(122, 90, 34); }

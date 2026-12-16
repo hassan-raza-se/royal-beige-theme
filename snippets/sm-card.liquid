@@ -23,9 +23,9 @@
     <a href="{{ product.url }}" class="media sm-card__img" tabindex="-1" aria-hidden="true">
       {%- if img -%}
         {%- if lazy_load == false -%}
-          {{ img | image_url: width: 600 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '180, 260, 360, 450, 600', sizes: '(min-width: 990px) 280px, (min-width: 750px) 33vw, calc(50vw - 24px)', alt: img.alt | default: product.title }}
+          {{ img | image_url: width: 600 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '180, 260, 360, 450, 600', sizes: '(min-width: 990px) 280px, (min-width: 750px) 33vw, 33vw', alt: img.alt | default: product.title }}
         {%- else -%}
-          {{ img | image_url: width: 600 | image_tag: loading: 'lazy', widths: '180, 260, 360, 450, 600', sizes: '(min-width: 990px) 280px, (min-width: 750px) 33vw, calc(50vw - 24px)', alt: img.alt | default: product.title }}
+          {{ img | image_url: width: 600 | image_tag: loading: 'lazy', widths: '180, 260, 360, 450, 600', sizes: '(min-width: 990px) 280px, (min-width: 750px) 33vw, 33vw', alt: img.alt | default: product.title }}
         {%- endif -%}
       {%- else -%}
         {{ 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}

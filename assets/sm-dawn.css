@@ -227,3 +227,14 @@ h1, h2, h3, .h0, .h1, .h2, .h3 { letter-spacing: 0; }
   .product__info-wrapper .sm-desc__overview { order: 1; }
   .product__info-wrapper .sm-desc__features { order: 2; }
 }
+/* categories on desktop: always span the full content width, however many there are */
+@media screen and (min-width: 990px) {
+  [id^="sm-rail-"] .sm-rail__track { grid-auto-columns: minmax(0, 1fr) !important; justify-content: stretch !important; }
+  [id^="sm-rail-"] .sm-rail__card { width: 100% !important; }
+  [id^="sm-rail-"] .sm-rail__pic { width: 100% !important; max-width: none !important; max-height: 340px; }
+  [id^="sm-rail-"] .sm-rail__name, [id^="sm-rail-"] .sm-rail__count { text-align: center; }
+  /* 8 or more: scroll sideways like on phones instead of squeezing */
+  [id^="sm-rail-"] .sm-rail__track:has(> .sm-rail__card:nth-child(8)) { display: flex !important; overflow-x: auto !important; scroll-snap-type: x proximity !important; scrollbar-width: none; }
+  [id^="sm-rail-"] .sm-rail__track:has(> .sm-rail__card:nth-child(8)) > .sm-rail__card { flex: 0 0 150px !important; width: 150px !important; }
+  [id^="sm-rail-"]:has(.sm-rail__card:nth-child(8)) .sm-rail__bar { display: block !important; }
+}

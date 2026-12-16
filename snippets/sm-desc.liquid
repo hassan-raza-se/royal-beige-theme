@@ -66,7 +66,7 @@
         var fm = s.match(/\/files\/([^\/?#]+)(?:[?#]|$)/);
         if (fm && /cdn\.shopify\.com|\/cdn\/shop\//.test(s)) {
           var base = '/cdn/shop/files/' + fm[1] + '?width=';
-          return '<div class="sm-desc__img"><img src="' + base + '800" srcset="' + base + '400 400w, ' + base + '600 600w, ' + base + '800 800w, ' + base + '1100 1100w" sizes="(min-width: 990px) 560px, calc(100vw - 32px)" alt="' + esc(a) + '" loading="lazy" decoding="async"></div>';
+          return '<div class="sm-desc__img"><img src="' + base + '800" srcset="' + base + '400 400w, ' + base + '600 600w, ' + base + '800 800w, ' + base + '1100 1100w" sizes="(min-width: 990px) 495px, (min-width: 750px) 45vw, 70vw" alt="' + esc(a) + '" loading="lazy" decoding="async"></div>';
         }
         return '<img src="' + esc(s) + '" alt="' + esc(a) + '" loading="lazy" decoding="async">';
       }).join('');
@@ -87,7 +87,6 @@
       });
       if (!kids.length && textOf(work)) overview.push('<p>' + work.innerHTML.trim() + '</p>');
       var titled = items.filter(function (i) { return i.title; }), plain = items.filter(function (i) { return !i.title; }), out = '';
-      if (media) out += '<div class="sm-desc__media">' + media + '</div>';
       if (overview.length) out += '<div class="sm-desc__overview is-clamped"><p class="sm-desc__h">About this product</p><div class="sm-desc__text">' + overview.join('') + '</div><button type="button" class="sm-desc__more" aria-expanded="false">Read more</button></div>';
       if (titled.length || plain.length || sections.length) {
         out += '<div class="sm-desc__features">';
@@ -97,6 +96,7 @@
         sections.forEach(function (s) { if (s.html) out += accordion(s.title, s.html); });
         out += '</div>';
       }
+      if (media) out += '<div class="sm-desc__media">' + media + '</div>';
       if (!out) return;
       src.innerHTML = '<div class="sm-desc">' + out + '</div>';
       var ov = src.querySelector('.sm-desc__overview');

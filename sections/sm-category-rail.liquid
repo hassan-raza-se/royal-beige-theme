@@ -46,7 +46,15 @@
       <a class="sm-rail__card" href="{{ col.url }}" {{ block.shopify_attributes }}>
         <span class="sm-rail__pic">
           {%- if img != blank -%}
-            {{ img | image_url: width: 300 | image_tag: loading: 'lazy', widths: '150, 220, 300', sizes: '(min-width: 768px) 120px, 72px', alt: '' }}
+            {%- liquid
+              assign sm_n = section.blocks.size | at_least: 1
+              assign sm_dw = 1100 | divided_by: sm_n | at_most: 360
+              if sm_n > 7
+                assign sm_dw = 150
+              endif
+              assign sm_sizes = '(min-width: 990px) ' | append: sm_dw | append: 'px, (min-width: 768px) 120px, 72px'
+            -%}
+            {{ img | image_url: width: 720 | image_tag: loading: 'lazy', widths: '150, 220, 300, 400, 550, 720', sizes: sm_sizes, alt: '' }}
           {%- endif -%}
         </span>
         <span class="sm-rail__name">{{ block.settings.label | default: col.title }}</span>

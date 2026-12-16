@@ -243,3 +243,10 @@ h1, h2, h3, .h0, .h1, .h2, .h3 { letter-spacing: 0; }
 .sm-desc__overview .sm-desc__text { font-size: 15.5px; line-height: 1.75; color: rgb(60, 42, 53); }
 .sm-desc__overview .sm-desc__text p:first-child::first-line { color: rgb(43, 15, 33); font-weight: 600; }
 .sm-desc__h { font-size: 12px; letter-spacing: .16em; color: rgb(122, 90, 34); }
+/* product page: theme blush instead of white */
+.product-form__submit:not(.sm-in-cart) { background: rgb(243, 228, 221); border-color: rgb(67, 11, 45); color: rgb(67, 11, 45); }
+.product-form__submit:not(.sm-in-cart):hover { background: rgb(236, 216, 207); }
+.sm-acc { background: rgb(248, 238, 232); border-color: rgb(236, 214, 205); }
+.sm-acc[open] { background: rgb(244, 230, 223); }
+.sm-acc summary { color: rgb(43, 15, 33); }
+.sm-wa-ask { background: rgb(248, 238, 232); }

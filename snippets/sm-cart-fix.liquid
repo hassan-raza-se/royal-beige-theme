@@ -17,6 +17,29 @@
         });
       });
       if (/^\/cart\/?$/.test(location.pathname)) document.querySelectorAll('#es-sticky, .es-sticky-cart').forEach(function (s) { s.style.setProperty('display', 'none', 'important'); });
+      /* EasySell order form: plum button without the wobble; hide shipping options that repeat another */
+      document.querySelectorAll('#es-form-button, .es-cta-btn').forEach(function (b) {
+        b.classList.remove('cart-shaker', 'es-animation-tada', 'es-animation-active');
+        var s = b.style;
+        if (s.getPropertyValue('background') !== 'rgb(67, 11, 45)') {
+          s.setProperty('background', 'rgb(67, 11, 45)', 'important');
+          s.setProperty('border-color', 'rgb(67, 11, 45)', 'important');
+          s.setProperty('border-radius', '14px', 'important');
+          s.setProperty('min-height', '54px', 'important');
+          s.setProperty('text-transform', 'none', 'important');
+          s.setProperty('box-shadow', '0 8px 20px rgba(67, 11, 45, .22)', 'important');
+        }
+      });
+      document.querySelectorAll('.shipping-container').forEach(function (box) {
+        var seen = {}, first = null;
+        box.querySelectorAll('.shipping-line').forEach(function (line) {
+          var row = line.parentElement, key = (line.innerText || '').replace(/\s+/g, ' ').trim().toLowerCase();
+          if (!seen[key]) { seen[key] = 1; if (!first) first = line; row.style.removeProperty('display'); return; }
+          var r = line.querySelector('input[type=radio]');
+          if (r && r.checked && first) { var f = first.querySelector('input[type=radio]'); if (f) f.click(); }
+          row.style.setProperty('display', 'none', 'important');
+        });
+      });
     }
     var q = false;
     function queue() { if (q) return; q = true; requestAnimationFrame(function () { q = false; fix(); }); }

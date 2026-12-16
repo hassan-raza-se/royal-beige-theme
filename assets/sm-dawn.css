@@ -367,3 +367,5 @@ cart-items .cart-item__details .product-option { font-size: 13px !important; }
 @media screen and (min-width: 750px) and (max-width: 989px) {
   .cart__footer > div, .cart__footer .cart__blocks { width: 100% !important; max-width: none !important; }
 }
+/* EasySell order form: calm plum button, no wobble */
+#es-form-button, .es-cta-btn, .cart-shaker { animation: none !important; transform: none !important; }

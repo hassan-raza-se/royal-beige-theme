@@ -250,3 +250,8 @@ h1, h2, h3, .h0, .h1, .h2, .h3 { letter-spacing: 0; }
 .sm-acc[open] { background: rgb(244, 230, 223); }
 .sm-acc summary { color: rgb(43, 15, 33); }
 .sm-wa-ask { background: rgb(248, 238, 232); }
+/* unique description pictures sit under the gallery on tablets and desktop */
+.sm-desc__media--side { margin-top: 18px; display: grid; gap: 12px; }
+.sm-desc__media--side .sm-desc__img { margin: 0; border-radius: 18px; }
+/* short About texts show in full (only very long ones fold) */
+.sm-desc__overview.is-clamped .sm-desc__text { max-height: 13em; }

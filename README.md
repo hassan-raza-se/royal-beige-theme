@@ -50,6 +50,10 @@ Everything Royal Beige adds to Dawn is prefixed `sm-`: sections such as `sm-hero
 
 Brand colours: plum `#430B2D`, ink `#2B0F21`, gold `#D9AC68`, ivory `#FFF7F0`.
 
+## Short product intro
+
+Each product can have a short "About this product" text in the product metafield `custom.about` (shown in Shopify admin on the product page as **About this product (short)**). When it is filled in, the product page shows it instead of the first paragraphs of the description; the full description stays untouched for search engines.
+
 ## Author
 
 Designed and built by Hassan Raza. To discuss the theme, email mrhassanraza.se@gmail.com.

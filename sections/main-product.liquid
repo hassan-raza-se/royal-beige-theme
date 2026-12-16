@@ -193,8 +193,8 @@
                     {%- endif -%}
                   </p>
                 {%- when 'description' -%}
-                  {%- if product.description != blank -%}
-                    <div class="product__description rte quick-add-hidden sm-desc-src" {{ block.shopify_attributes }}>
+                  {%- if product.description != blank or product.metafields.custom.about != blank -%}
+                    <div class="product__description rte quick-add-hidden sm-desc-src" data-sm-about="{{ product.metafields.custom.about.value | escape }}" {{ block.shopify_attributes }}>
                       {{ product.description | replace: '<img ', '<img loading="lazy" decoding="async" ' }}
                     </div>
                   {%- endif -%}

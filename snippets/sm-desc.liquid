@@ -88,6 +88,7 @@
         addBlock('<p>' + el.innerHTML.trim() + '</p>');
       });
       if (!kids.length && textOf(work)) overview.push('<p>' + work.innerHTML.trim() + '</p>');
+      var about = src.getAttribute('data-sm-about'); if (about && about.trim()) overview = ['<p>' + esc(about.trim()).replace(/\n+/g, '</p><p>') + '</p>'];
       var titled = items.filter(function (i) { return i.title; }), plain = items.filter(function (i) { return !i.title; }), out = '';
       if (overview.length) out += '<div class="sm-desc__overview is-clamped"><p class="sm-desc__h">About this product</p><div class="sm-desc__text">' + overview.join('') + '</div><button type="button" class="sm-desc__more" aria-expanded="false">Read more</button></div>';
       if (titled.length || plain.length || sections.length) {
@@ -101,6 +102,8 @@
       if (media) out += '<div class="sm-desc__media">' + media + '</div>';
       if (!out) return;
       src.innerHTML = '<div class="sm-desc">' + out + '</div>';
+      var md = src.querySelector('.sm-desc__media'), left = document.querySelector('.product__media-wrapper');
+      if (md && left && window.matchMedia('(min-width: 750px)').matches) { md.classList.add('sm-desc__media--side'); left.appendChild(md); }
       var ov = src.querySelector('.sm-desc__overview');
       if (ov) {
         var text = ov.querySelector('.sm-desc__text'), btn = ov.querySelector('.sm-desc__more');

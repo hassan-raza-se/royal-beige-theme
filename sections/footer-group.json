@@ -1,0 +1,13 @@
+{
+  "name": "t:sections.footer.name",
+  "type": "footer",
+  "sections": {
+    "sm_footer": {
+      "type": "sm-footer",
+      "settings": {}
+    }
+  },
+  "order": [
+    "sm_footer"
+  ]
+}

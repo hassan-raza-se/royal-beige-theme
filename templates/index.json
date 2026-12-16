@@ -1,0 +1,187 @@
+{
+  "sections": {
+    "hero_main": {
+      "type": "sm-hero-cards",
+      "settings": {
+        "is_first": true,
+        "autoplay": true,
+        "padding_top": 8,
+        "padding_bottom": 8
+      },
+      "blocks": {
+        "s1": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/samaan-slide-home.jpg",
+            "eyebrow": "Cash on delivery",
+            "heading": "Home & Kitchen Collection",
+            "text": "Stylish living, happier you",
+            "button_label": "Shop now",
+            "link": "shopify://collections/kitchen-collection",
+            "focus": "78% 55%"
+          }
+        },
+        "s2": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/samaan-slide-beauty2.jpg",
+            "eyebrow": "Beauty & Hair",
+            "heading": "Your Beauty Essentials",
+            "text": "Salon-style care, at home",
+            "button_label": "Shop now",
+            "link": "shopify://collections/makeup-skincare-products",
+            "focus": "70% 35%"
+          }
+        },
+        "s3": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/samaan-slide-antique.jpg",
+            "eyebrow": "Imported lot pieces",
+            "heading": "Antique & Vintage Finds",
+            "text": "One-of-a-kind pieces, each with its own story",
+            "button_label": "Visit our shop",
+            "link": "shopify://pages/visit-our-shop",
+            "focus": "72% 55%"
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s3"
+      ]
+    },
+    "sm_cat_rail": {
+      "type": "sm-category-rail",
+      "settings": {
+        "eyebrow": "Curated for you",
+        "title": "Popular Categories",
+        "all_label": "Explore all",
+        "all_link": "shopify://collections/all"
+      },
+      "blocks": {
+        "r1": {
+          "type": "category",
+          "settings": {
+            "collection": "home-appliances",
+            "image": "shopify://shop_images/samaan-cat2-home.jpg",
+            "label": "Home"
+          }
+        },
+        "r2": {
+          "type": "category",
+          "settings": {
+            "collection": "kitchen-collection",
+            "image": "shopify://shop_images/samaan-cat2-kitchen.jpg",
+            "label": "Kitchen"
+          }
+        },
+        "r3": {
+          "type": "category",
+          "settings": {
+            "collection": "hair-care",
+            "image": "shopify://shop_images/samaan-cat2-hair.jpg",
+            "label": "Hair Care"
+          }
+        },
+        "r4": {
+          "type": "category",
+          "settings": {
+            "collection": "makeup-skincare-products",
+            "image": "shopify://shop_images/samaan-cat2-beauty.jpg",
+            "label": "Beauty"
+          }
+        },
+        "r5": {
+          "type": "category",
+          "settings": {
+            "collection": "new-arrivals",
+            "image": "shopify://shop_images/samaan-cat2-new.jpg",
+            "label": "New Arrivals"
+          }
+        },
+        "r6": {
+          "type": "category",
+          "settings": {
+            "collection": "special-offers",
+            "image": "shopify://shop_images/samaan-cat2-offers.jpg",
+            "label": "Special Offers"
+          }
+        }
+      },
+      "block_order": [
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6"
+      ]
+    },
+    "sm_tabs": {
+      "type": "sm-product-tabs",
+      "settings": {
+        "title": "Popular Products",
+        "limit": 6
+      },
+      "blocks": {
+        "t1": {
+          "type": "tab",
+          "settings": {
+            "label": "Best sellers",
+            "collection": "best-seller"
+          }
+        },
+        "t2": {
+          "type": "tab",
+          "settings": {
+            "label": "New arrivals",
+            "collection": "new-arrivals"
+          }
+        }
+      },
+      "block_order": [
+        "t1",
+        "t2"
+      ]
+    },
+    "offer_banner": {
+      "type": "sm-hero-cards",
+      "settings": {
+        "is_first": false,
+        "autoplay": false,
+        "padding_top": 8,
+        "padding_bottom": 16
+      },
+      "blocks": {
+        "o1": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/samaan-cat-offers.jpg",
+            "eyebrow": "Special offers",
+            "heading": "Up to 50% OFF",
+            "text": "Selected hair and beauty tools at reduced prices",
+            "button_label": "Shop offers",
+            "link": "shopify://collections/special-offers",
+            "focus": "30% 50%"
+          }
+        }
+      },
+      "block_order": [
+        "o1"
+      ]
+    },
+    "sm_promise": {
+      "type": "sm-promise",
+      "settings": {}
+    }
+  },
+  "order": [
+    "hero_main",
+    "sm_cat_rail",
+    "sm_tabs",
+    "offer_banner",
+    "sm_promise"
+  ]
+}

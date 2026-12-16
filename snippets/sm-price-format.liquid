@@ -1,0 +1,15 @@
+<script>
+  (function () {
+    if (window.__smPrice) return; window.__smPrice = true;
+    var RX = /Rs\.\s?([0-9][0-9,]*)(\.([0-9]{2}))?/g;
+    function clean(root) {
+      var w = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { var t = n.parentNode && n.parentNode.nodeName; if (t === 'SCRIPT' || t === 'STYLE' || t === 'TEXTAREA' || t === 'NOSCRIPT') return NodeFilter.FILTER_REJECT; return /Rs\.\s?[0-9]/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP; } }), n, list = [];
+      while ((n = w.nextNode())) list.push(n);
+      list.forEach(function (n) { n.nodeValue = n.nodeValue.replace(RX, function (m, a, b, c) { return 'Rs ' + a + (c && c !== '00' ? '.' + c : ''); }); });
+    }
+    var queued = false;
+    function queue() { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; clean(); }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { clean(); }); else clean();
+    new MutationObserver(queue).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  })();
+</script>

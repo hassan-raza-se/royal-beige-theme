@@ -1,0 +1,112 @@
+<script>
+  (function () {
+    var BULLET_START = /^[\s ·•▪●◦◆►✓✔\-–—*]+/;
+    var BULLET_ONLY = /^[\s ·•▪●◦◆►✓✔\-–—*]*$/;
+    var KEEP_UPPER = ['BPA', 'LED', 'ETL', 'USB', 'IPL', 'UV', 'PTC', 'AC', 'DC', 'LCD', 'PVC', 'ABS', 'TV', 'RV', 'RVS', 'DIY', 'EU', 'UK', 'US', 'XL', 'XXL', 'IMD', 'II', 'III'];
+    function sentenceCase(t) {
+      t = t.replace(/[【】\[\]]/g, '').trim();
+      var letters = t.replace(/[^A-Za-z]/g, '');
+      var upper = letters.replace(/[^A-Z]/g, '').length;
+      if (!letters || upper / letters.length < 0.7) return t.charAt(0).toUpperCase() + t.slice(1);
+      var out = t.toLowerCase().replace(/[a-z0-9]+/g, function (w) { return (KEEP_UPPER.indexOf(w.toUpperCase()) > -1 || /^\d+(k?w|v)$/.test(w)) ? w.toUpperCase() : w; });
+      return out.charAt(0).toUpperCase() + out.slice(1);
+    }
+    function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function clean(root) {
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_COMMENT, null), comments = [], n;
+      while ((n = walker.nextNode())) comments.push(n);
+      comments.forEach(function (c) { c.parentNode.removeChild(c); });
+      root.querySelectorAll('[style],[class],[dir],[data-mce-fragment]').forEach(function (e) { e.removeAttribute('style'); e.removeAttribute('class'); e.removeAttribute('dir'); e.removeAttribute('data-mce-fragment'); });
+      root.querySelectorAll('span, font, o\\:p').forEach(function (s) { while (s.firstChild) s.parentNode.insertBefore(s.firstChild, s); s.parentNode.removeChild(s); });
+      root.normalize();
+    }
+    function textOf(el) { return (el.textContent || '').replace(/ /g, ' ').replace(/\s+/g, ' ').trim(); }
+    function isBold(node) { return node.nodeType === 1 && /^(B|STRONG)$/.test(node.tagName); }
+    function splitItem(el) {
+      var c = el.cloneNode(true);
+      while (c.firstChild) {
+        var f = c.firstChild;
+        if (f.nodeType === 3) { if (BULLET_ONLY.test(f.textContent)) { c.removeChild(f); continue; } f.textContent = f.textContent.replace(BULLET_START, ''); break; }
+        if (f.nodeType === 1 && f.tagName === 'BR') { c.removeChild(f); continue; }
+        if (isBold(f) && BULLET_ONLY.test(f.textContent)) { c.removeChild(f); continue; }
+        break;
+      }
+      var parts = [], used = [], node = c.firstChild;
+      while (node) {
+        if (isBold(node)) { parts.push(node.textContent); used.push(node); node = node.nextSibling; continue; }
+        if (node.nodeType === 3 && parts.length && /^[\s ]*$/.test(node.textContent)) { parts.push(' '); used.push(node); node = node.nextSibling; continue; }
+        break;
+      }
+      var title = parts.join('').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
+      var after = node && node.nodeType === 3 ? node.textContent : '';
+      var hasSep = /[:：]\s*$/.test(title) || /^\s*[:：\-–—]/.test(after);
+      var words = title.split(' ').length;
+      var allCaps = title.replace(/[^A-Za-z]/g, '').length > 3 && title === title.toUpperCase();
+      if (title && words <= 12 && (hasSep || (allCaps && words >= 2))) {
+        used.forEach(function (u) { if (u.parentNode) u.parentNode.removeChild(u); });
+        if (node && node.nodeType === 3) node.textContent = node.textContent.replace(/^\s*[:：\-–—]\s*/, '');
+        return { title: sentenceCase(title.replace(/\s*[:：\-–—]+\s*$/, '')), html: c.innerHTML.replace(/^(\s|&nbsp;)+/, '').trim() };
+      }
+      var t = textOf(c);
+      var m = t.match(/^([A-Z0-9][A-Z0-9 &,'’()\/+%.]{3,80}?)\s*[:：\-–—]\s+([\s\S]+)$/);
+      if (m && /[A-Z]{3}/.test(m[1]) && m[1].split(' ').length <= 12) return { title: sentenceCase(m[1].trim()), html: esc(m[2]) };
+      return { title: '', html: c.innerHTML.trim() };
+    }
+    function accordion(title, html) { return '<details class="sm-acc"><summary>' + esc(title) + '</summary><div class="sm-acc__body">' + html + '</div></details>'; }
+    function build(src) {
+      if (src.getAttribute('data-sm-done')) return;
+      src.setAttribute('data-sm-done', '1');
+      var work = src.cloneNode(true);
+      clean(work);
+      var imgs = [].slice.call(work.querySelectorAll('img'));
+      var media = imgs.map(function (img) {
+        var s = img.getAttribute('src'), a = img.getAttribute('alt') || '';
+        img.parentNode.removeChild(img);
+        if (!s) return '';
+        var fm = s.match(/\/files\/([^\/?#]+)(?:[?#]|$)/);
+        if (fm && /cdn\.shopify\.com|\/cdn\/shop\//.test(s)) {
+          var base = '/cdn/shop/files/' + fm[1] + '?width=';
+          return '<div class="sm-desc__img"><img src="' + base + '800" srcset="' + base + '400 400w, ' + base + '600 600w, ' + base + '800 800w, ' + base + '1100 1100w" sizes="(min-width: 990px) 560px, calc(100vw - 32px)" alt="' + esc(a) + '" loading="lazy" decoding="async"></div>';
+        }
+        return '<img src="' + esc(s) + '" alt="' + esc(a) + '" loading="lazy" decoding="async">';
+      }).join('');
+      work.normalize();
+      var overview = [], items = [], sections = [], current = null;
+      var kids = [].slice.call(work.children);
+      if (kids.length === 1 && kids[0].tagName === 'DIV') kids = [].slice.call(kids[0].children);
+      function addBlock(html) { if (current) current.html += html; else overview.push(html); }
+      kids.forEach(function (el) {
+        var tag = el.tagName, txt = textOf(el);
+        if (/^H[1-6]$/.test(tag)) { if (txt) { current = { title: sentenceCase(txt), html: '' }; sections.push(current); } return; }
+        if (tag === 'UL' || tag === 'OL') { [].slice.call(el.children).forEach(function (li) { if (textOf(li)) items.push(splitItem(li)); }); return; }
+        if (tag === 'TABLE') { sections.push({ title: 'Specifications', html: el.outerHTML }); return; }
+        if (!txt) return;
+        var raw = (el.textContent || '').replace(/ /g, ' ');
+        if (/^\s*[·•▪●◦◆►✓✔]/.test(raw) || /^\s*[\-–—*]\s/.test(raw)) { items.push(splitItem(el)); return; }
+        addBlock('<p>' + el.innerHTML.trim() + '</p>');
+      });
+      if (!kids.length && textOf(work)) overview.push('<p>' + work.innerHTML.trim() + '</p>');
+      var titled = items.filter(function (i) { return i.title; }), plain = items.filter(function (i) { return !i.title; }), out = '';
+      if (media) out += '<div class="sm-desc__media">' + media + '</div>';
+      if (overview.length) out += '<div class="sm-desc__overview is-clamped"><p class="sm-desc__h">About this product</p><div class="sm-desc__text">' + overview.join('') + '</div><button type="button" class="sm-desc__more" aria-expanded="false">Read more</button></div>';
+      if (titled.length || plain.length || sections.length) {
+        out += '<div class="sm-desc__features">';
+        if (titled.length || plain.length) out += '<p class="sm-desc__h">Key features</p>';
+        titled.forEach(function (i) { out += accordion(i.title, i.html ? '<p>' + i.html + '</p>' : ''); });
+        if (plain.length) out += accordion(titled.length ? 'More details' : 'Highlights', '<ul>' + plain.map(function (i) { return '<li>' + i.html + '</li>'; }).join('') + '</ul>');
+        sections.forEach(function (s) { if (s.html) out += accordion(s.title, s.html); });
+        out += '</div>';
+      }
+      if (!out) return;
+      src.innerHTML = '<div class="sm-desc">' + out + '</div>';
+      var ov = src.querySelector('.sm-desc__overview');
+      if (ov) {
+        var text = ov.querySelector('.sm-desc__text'), btn = ov.querySelector('.sm-desc__more');
+        if (text.scrollHeight <= text.clientHeight + 4) { ov.classList.remove('is-clamped'); btn.parentNode.removeChild(btn); }
+        else btn.addEventListener('click', function () { var open = ov.classList.toggle('is-clamped') === false; btn.textContent = open ? 'Show less' : 'Read more'; btn.setAttribute('aria-expanded', open ? 'true' : 'false'); });
+      }
+    }
+    function run() { document.querySelectorAll('.sm-desc-src').forEach(build); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  })();
+</script>

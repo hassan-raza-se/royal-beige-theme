@@ -1,0 +1,42 @@
+<section class="sm-tabs page-width" id="smTabs-{{ section.id }}">
+  <h2 class="sm-sec-title">{{ section.settings.title }}</h2>
+  <div class="sm-tabs__bar" role="tablist">
+    {%- for block in section.blocks -%}
+      <button type="button" role="tab" class="sm-tabs__tab{% if forloop.first %} is-on{% endif %}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="smTp-{{ block.id }}" {{ block.shopify_attributes }}>{{ block.settings.label }}</button>
+    {%- endfor -%}
+  </div>
+  {%- for block in section.blocks -%}
+    {%- assign col = block.settings.collection -%}
+    <div class="sm-tabs__panel" id="smTp-{{ block.id }}" role="tabpanel" {% unless forloop.first %}hidden{% endunless %}>
+      <ul class="sm-grid" role="list">
+        {%- for product in col.products limit: section.settings.limit -%}
+          <li>{% render 'sm-card', product: product, lazy_load: true %}</li>
+        {%- endfor -%}
+      </ul>
+      {%- if col != blank -%}<a class="sm-tabs__all" href="{{ col.url }}">View all {{ block.settings.label | downcase }} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>{%- endif -%}
+    </div>
+  {%- endfor -%}
+</section>
+<script>
+  (function () {
+    var r = document.getElementById('smTabs-{{ section.id }}'); if (!r) return;
+    var tabs = r.querySelectorAll('.sm-tabs__tab');
+    tabs.forEach(function (t) { t.addEventListener('click', function () { tabs.forEach(function (x) { x.classList.remove('is-on'); x.setAttribute('aria-selected', 'false'); document.getElementById(x.getAttribute('aria-controls')).hidden = true; }); t.classList.add('is-on'); t.setAttribute('aria-selected', 'true'); document.getElementById(t.getAttribute('aria-controls')).hidden = false; }); });
+  })();
+</script>
+{% schema %}
+{
+  "name": "Product tabs",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Heading", "default": "Popular Products" },
+    { "type": "range", "id": "limit", "label": "Products per tab", "min": 2, "max": 12, "step": 2, "default": 6 }
+  ],
+  "blocks": [
+    { "type": "tab", "name": "Tab", "settings": [
+      { "type": "text", "id": "label", "label": "Tab name", "default": "Best sellers" },
+      { "type": "collection", "id": "collection", "label": "Collection" }
+    ] }
+  ],
+  "presets": [{ "name": "Product tabs" }]
+}
+{% endschema %}

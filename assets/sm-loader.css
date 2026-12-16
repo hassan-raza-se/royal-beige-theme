@@ -1,0 +1,11 @@
+/* Samaan: image frames show a soft light sweep (bottom-left to top-right) until the photo loads */
+@keyframes smSweep { 0% { background-position: 100% 0% } 100% { background-position: 0% 100% } }
+.media:not(.sm-ld), .sm-hc__slide:not(.sm-ld), .sm-rail__pic:not(.sm-ld), .sm-desc__img:not(.sm-ld) {
+  background-color: rgb(240, 226, 220);
+  background-image: linear-gradient(45deg, rgba(255, 250, 246, 0) 30%, rgba(255, 250, 246, .6) 42%, rgb(255, 255, 255) 50%, rgba(255, 250, 246, .6) 58%, rgba(255, 250, 246, 0) 70%);
+  background-size: 250% 250%; background-repeat: no-repeat;
+  animation: smSweep 1.4s cubic-bezier(.45, 0, .25, 1) infinite;
+}
+.media img { z-index: 1; }
+@keyframes smSpinRing { to { transform: rotate(360deg) } }
+@media (prefers-reduced-motion: reduce) { .media, .sm-hc__slide, .sm-rail__pic, .sm-desc__img { animation: none !important; } }

@@ -1,0 +1,6 @@
+{%- if cart.total_price >= 500000 -%}
+  <span class="sm-ship-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Free delivery on this order</span>
+{%- else -%}
+  {%- assign sm_left = 500000 | minus: cart.total_price -%}
+  <span class="sm-ship-more">Delivery Rs 50 &middot; Add <strong>{{ sm_left | money_without_trailing_zeros }}</strong> more for free delivery</span>
+{%- endif -%}

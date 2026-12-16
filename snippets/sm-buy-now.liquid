@@ -1,0 +1,25 @@
+<script>
+  (function () {
+    function fix() {
+      document.querySelectorAll('.es-popup-button').forEach(function (b) {
+        var s = b.style;
+        if (s.getPropertyValue('background') !== 'rgb(67, 11, 45)') {
+          s.setProperty('background', 'rgb(67, 11, 45)', 'important');
+          s.setProperty('border-radius', '14px', 'important');
+          s.setProperty('font-size', '15px', 'important');
+          s.setProperty('font-weight', '600', 'important');
+          s.setProperty('min-height', '52px', 'important');
+          s.setProperty('margin', '0', 'important');
+          s.setProperty('width', '100%', 'important');
+        }
+        var label = b.lastElementChild, sold = /sold\s*out/i.test(b.textContent);
+        if (label && !sold && label.textContent.trim() !== 'Buy now') label.innerHTML = '<span style="color: rgb(255, 247, 240)">Buy now</span>';
+      });
+      document.querySelectorAll('.es-sticky-product').forEach(function (e) { e.style.setProperty('display', 'none', 'important'); });
+    }
+    var q = false;
+    function queue() { if (q) return; q = true; requestAnimationFrame(function () { q = false; fix(); }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fix); else fix();
+    new MutationObserver(queue).observe(document.documentElement, { childList: true, subtree: true });
+  })();
+</script>

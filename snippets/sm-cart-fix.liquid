@@ -1,0 +1,26 @@
+<script>
+  (function () {
+    if (window.__smCartFix) return; window.__smCartFix = true;
+    function fix() {
+      document.querySelectorAll('button[name="checkout"], input[name="checkout"]').forEach(function (c) {
+        var box = c.parentElement;
+        for (var i = 0; i < 4 && box && !box.querySelector('.es-popup-button'); i++) box = box.parentElement;
+        if (!box || !box.querySelector('.es-popup-button')) return;
+        c.style.setProperty('display', 'none', 'important');
+        box.querySelectorAll('.es-popup-button').forEach(function (b, i) {
+          if (i > 0) { b.style.setProperty('display', 'none', 'important'); return; }
+          b.style.setProperty('background', 'rgb(67, 11, 45)', 'important');
+          b.style.setProperty('background-color', 'rgb(67, 11, 45)', 'important');
+          b.style.setProperty('border-radius', '14px', 'important');
+          b.style.setProperty('min-height', '54px', 'important');
+          b.style.setProperty('width', '100%', 'important');
+        });
+      });
+      if (/^\/cart\/?$/.test(location.pathname)) document.querySelectorAll('#es-sticky, .es-sticky-cart').forEach(function (s) { s.style.setProperty('display', 'none', 'important'); });
+    }
+    var q = false;
+    function queue() { if (q) return; q = true; requestAnimationFrame(function () { q = false; fix(); }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fix); else fix();
+    new MutationObserver(queue).observe(document.documentElement, { childList: true, subtree: true });
+  })();
+</script>

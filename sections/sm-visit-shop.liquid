@@ -1,0 +1,123 @@
+{%- liquid
+  assign shop_name = settings.sm_shop_name | default: shop.name
+  assign full_addr = settings.sm_address
+  if settings.sm_city != blank
+    assign full_addr = full_addr | append: ', ' | append: settings.sm_city
+  endif
+  if settings.sm_region != blank
+    assign full_addr = full_addr | append: ', ' | append: settings.sm_region
+  endif
+  assign q = settings.sm_map_query | default: full_addr | url_encode
+  assign dir = 'https://www.google.com/maps/dir/?api=1&destination=' | append: q
+  assign earth = 'https://earth.google.com/web/search/' | append: q
+  assign mapsrc = 'https://maps.google.com/maps?q=' | append: q | append: '&z=17&output=embed'
+-%}
+<section class="sm-visit">
+  <div class="sm-visit__hero">
+    <span class="sm-visit__eyebrow">{{ section.settings.eyebrow }}</span>
+    <h1 class="sm-visit__title">{{ shop_name }}</h1>
+    <p class="sm-visit__addr">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg>
+      <span>{{ full_addr }}</span>
+    </p>
+    <p class="sm-visit__lead">{{ section.settings.lead }}</p>
+    <div class="sm-visit__actions">
+      <a class="sm-visit__btn sm-visit__btn--gold" href="{{ dir }}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>
+        <span>Get directions</span>
+      </a>
+      <a class="sm-visit__btn sm-visit__btn--ghost" href="tel:{{ settings.sm_phone | remove: ' ' }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+        <span>Call</span>
+      </a>
+      <a class="sm-visit__btn sm-visit__btn--ghost" href="https://wa.me/{{ settings.sm_whatsapp | remove: '+' | remove: ' ' }}?text={{ settings.sm_wa_visit | url_encode | replace: '+', '%20' }}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.5-2-1-1 .8c-1.2-.5-2.3-1.6-2.8-2.8l.8-1-1-2z"/></svg>
+        <span>WhatsApp</span>
+      </a>
+    </div>
+  </div>
+  <div class="sm-visit__mapwrap">
+    <div class="sm-visit__tabs" role="tablist">
+      <button type="button" class="is-on" data-t="m" role="tab" aria-selected="true">Map</button>
+      <button type="button" data-t="k" role="tab" aria-selected="false">Satellite</button>
+      <a href="{{ earth }}" target="_blank" rel="noopener">3D view <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+    </div>
+    <div class="sm-visit__map">
+      <iframe id="smVisitMap" title="Map to {{ shop_name | escape }}" src="{{ mapsrc }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      <a class="sm-visit__pin" href="{{ dir }}" target="_blank" rel="noopener"><strong>{{ shop_name }}</strong><span>Tap for directions in Google Maps</span></a>
+    </div>
+  </div>
+  <div class="sm-visit__cards">
+    <div class="sm-visit__card">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg>
+      <h2>Address</h2><p>{{ shop_name }}<br>{{ full_addr }}</p><a href="{{ dir }}" target="_blank" rel="noopener">Open in Google Maps</a>
+    </div>
+    <div class="sm-visit__card">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <h2>Before you come</h2><p>{{ section.settings.hours }}</p><a href="tel:{{ settings.sm_phone | remove: ' ' }}">Call {{ settings.sm_phone_label | default: settings.sm_phone }}</a>
+    </div>
+    <div class="sm-visit__card">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8M2 7h20v5H2zM12 21V7M12 7S10.5 3 8 3a2 2 0 0 0 0 4h4zM12 7s1.5-4 4-4a2 2 0 0 1 0 4h-4z"/></svg>
+      <h2>Why visit</h2><p>See and try products before you buy, pay in cash, and take them home the same day.</p><a href="/collections/all">Browse online first</a>
+    </div>
+  </div>
+</section>
+<script>
+  (function () {
+    var f = document.getElementById('smVisitMap'); if (!f) return;
+    var base = f.getAttribute('src'), bs = document.querySelectorAll('.sm-visit__tabs button');
+    bs.forEach(function (b) { b.addEventListener('click', function () { bs.forEach(function (x) { x.classList.remove('is-on'); x.setAttribute('aria-selected', 'false'); }); b.classList.add('is-on'); b.setAttribute('aria-selected', 'true'); f.src = b.dataset.t === 'k' ? base + '&t=k' : base; }); });
+  })();
+</script>
+<script type="application/ld+json">
+{ "@context": "https://schema.org", "@type": "HomeGoodsStore", "name": {{ shop_name | json }}, "url": {{ shop.url | append: '/pages/visit-our-shop' | json }}, "telephone": {{ settings.sm_phone | json }},
+  "address": { "@type": "PostalAddress", "streetAddress": {{ settings.sm_address | json }}, "addressLocality": {{ settings.sm_city | json }}, "addressRegion": {{ settings.sm_region | json }}, "postalCode": {{ settings.sm_postcode | json }}, "addressCountry": {{ settings.sm_country_code | json }} },
+  "hasMap": {{ 'https://www.google.com/maps/search/?api=1&query=' | append: q | json }}, "parentOrganization": { "@type": "Organization", "name": {{ shop.name | json }}, "url": {{ shop.url | json }} } }
+</script>
+<style>
+  .sm-visit { max-width: 1100px; margin: 0 auto; padding: 0 0 36px; color: rgb(50, 29, 42); }
+  .sm-visit__hero { position: relative; overflow: hidden; margin: 0 0 18px; padding: 34px 20px 26px; background: radial-gradient(120% 90% at 100% 0%, rgb(110, 30, 76) 0%, rgb(67, 11, 45) 55%, rgb(44, 6, 29) 100%); color: rgb(255, 247, 240); }
+  @media (min-width: 768px) { .sm-visit__hero { margin: 20px 16px 22px; border-radius: 28px; padding: 48px 44px 38px; } }
+  .sm-visit__hero::after { content: ''; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; border: 1px solid rgba(217, 172, 104, .35); box-shadow: 0 0 0 26px rgba(217, 172, 104, .06), 0 0 0 52px rgba(217, 172, 104, .04); pointer-events: none; }
+  .sm-visit__eyebrow { display: inline-block; padding: 6px 12px; border-radius: 999px; background: rgba(217, 172, 104, .16); color: rgb(217, 172, 104); font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+  .sm-visit__title { margin: 14px 0 10px; font-family: var(--font-heading-family); font-weight: 600; font-size: 36px; line-height: 1.05; color: rgb(255, 247, 240); }
+  @media (min-width: 768px) { .sm-visit__title { font-size: 48px; } }
+  .sm-visit__addr { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 10px; font-size: 15.5px; font-weight: 500; color: rgb(255, 247, 240); }
+  .sm-visit__addr svg { flex: 0 0 auto; width: 20px; height: 20px; margin-top: 1px; color: rgb(217, 172, 104); }
+  .sm-visit__lead { margin: 0 0 20px; max-width: 560px; font-size: 14.5px; line-height: 1.6; color: rgba(255, 247, 240, .82); }
+  .sm-visit__actions { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 520px; }
+  .sm-visit__btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; border-radius: 14px; font-size: 15px; font-weight: 600; text-decoration: none; }
+  .sm-visit__btn svg { width: 19px; height: 19px; flex: 0 0 auto; }
+  .sm-visit__btn--gold { grid-column: 1 / -1; background: linear-gradient(135deg, rgb(232, 196, 134), rgb(217, 172, 104) 55%, rgb(190, 146, 78)); color: rgb(44, 6, 29); box-shadow: 0 8px 22px rgba(0, 0, 0, .25); }
+  .sm-visit__btn--ghost { border: 1px solid rgba(255, 247, 240, .35); background: rgba(255, 247, 240, .06); color: rgb(255, 247, 240); }
+  .sm-visit__mapwrap { margin: 0 16px; }
+  .sm-visit__tabs { display: flex; gap: 8px; margin: 0 0 10px; }
+  .sm-visit__tabs button, .sm-visit__tabs a { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid rgb(234, 204, 197); background: white; color: rgb(67, 11, 45); font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
+  .sm-visit__tabs a { margin-left: auto; }
+  .sm-visit__tabs svg { width: 15px; height: 15px; }
+  .sm-visit__tabs .is-on { background: rgb(67, 11, 45); border-color: rgb(67, 11, 45); color: rgb(255, 247, 240); }
+  .sm-visit__map { position: relative; height: 380px; border-radius: 24px; overflow: hidden; background: rgb(243, 230, 225); box-shadow: 0 14px 34px rgba(67, 11, 45, .16); border: 1px solid rgb(234, 204, 197); }
+  @media (min-width: 768px) { .sm-visit__map { height: 460px; } }
+  .sm-visit__map iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .sm-visit__pin { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border-radius: 16px; background: rgba(255, 255, 255, .96); box-shadow: 0 8px 22px rgba(67, 11, 45, .18); text-decoration: none; }
+  .sm-visit__pin strong { font-size: 15px; color: rgb(67, 11, 45); }
+  .sm-visit__pin span { font-size: 13px; color: rgb(107, 88, 98); }
+  .sm-visit__cards { display: grid; gap: 12px; margin: 18px 16px 0; }
+  @media (min-width: 768px) { .sm-visit__cards { grid-template-columns: repeat(3, 1fr); } }
+  .sm-visit__card { padding: 18px; border-radius: 20px; background: white; border: 1px solid rgb(240, 225, 219); box-shadow: 0 4px 14px rgba(67, 11, 45, .06); }
+  .sm-visit__card svg { width: 26px; height: 26px; color: rgb(190, 146, 78); }
+  .sm-visit__card h2 { margin: 8px 0 6px; font-family: var(--font-heading-family); font-size: 21px; font-weight: 600; color: rgb(67, 11, 45); }
+  .sm-visit__card p { margin: 0 0 10px; font-size: 14.5px; line-height: 1.55; color: rgb(90, 71, 82); }
+  .sm-visit__card a { font-size: 14px; font-weight: 600; color: rgb(67, 11, 45); text-decoration: underline; text-underline-offset: 3px; }
+</style>
+{% schema %}
+{
+  "name": "Visit our shop",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Small label", "default": "Visit our shop" },
+    { "type": "textarea", "id": "lead", "label": "Intro", "default": "Our showroom. See, touch and try our products before you buy." },
+    { "type": "textarea", "id": "hours", "label": "Visiting note", "default": "Call or WhatsApp before you come and we will keep your item ready for you." }
+  ],
+  "presets": [{ "name": "Visit our shop" }]
+}
+{% endschema %}

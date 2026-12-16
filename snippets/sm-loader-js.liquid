@@ -1,0 +1,9 @@
+<script>
+  (function () {
+    var SEL = '.media img, .sm-hc__slide img, .sm-rail__pic img, .sm-desc__img img';
+    function done(img) { var p = img.closest('.media, .sm-hc__slide, .sm-rail__pic, .sm-desc__img'); if (p) p.classList.add('sm-ld'); }
+    function watch(root) { (root.querySelectorAll ? root : document).querySelectorAll(SEL).forEach(function (img) { if (img.dataset.smw) return; img.dataset.smw = 1; if (img.complete && img.naturalWidth) done(img); else { img.addEventListener('load', function () { done(img); }, { once: true }); img.addEventListener('error', function () { done(img); }, { once: true }); } }); }
+    function go() { watch(document); new MutationObserver(function (m) { m.forEach(function (r) { r.addedNodes.forEach(function (n) { if (n.nodeType === 1) watch(n); }); }); }).observe(document.body, { childList: true, subtree: true }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+  })();
+</script>

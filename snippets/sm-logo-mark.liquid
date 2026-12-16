@@ -1,0 +1,18 @@
+{%- liquid
+  assign sm_cart = '#4A1238'
+  assign sm_gold = '#C69A4B'
+  if tone == 'light'
+    assign sm_cart = '#FFF7F0'
+    assign sm_gold = '#D9AC68'
+  endif
+-%}
+<svg class="sm-mark{% if tone == 'light' %} sm-mark--light{% endif %}" viewBox="25 215 430 395" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="17">
+    <path d="M45 283 H86 Q100 283 104 297 L157 468 Q163 488 186 488 H328 Q362 488 364 458 Q365 428 336 414 L238 372 Q213 361 216 337 Q219 318 238 305 L260 290 Q273 281 288 290 L343 327 H416 Q441 327 434 350 L394 458 Q386 480 364 484" stroke="{{ sm_cart }}"/>
+    <path d="M176 488 Q150 489 150 507 Q150 526 176 526 H395" stroke="{{ sm_cart }}"/>
+    <circle cx="206" cy="578" r="22" stroke="{{ sm_cart }}"/>
+    <circle cx="350" cy="578" r="22" stroke="{{ sm_cart }}"/>
+    <path d="M375 314 V243 H341 V265 L281 238 Q271 233 262 239 L170 305 Q159 313 162 327 L190 420 Q195 437 214 437 H320" stroke="{{ sm_gold }}"/>
+  </g>
+</svg>
+<span class="visually-hidden">{{ shop.name }}</span>

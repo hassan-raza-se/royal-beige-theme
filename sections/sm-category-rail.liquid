@@ -1,0 +1,93 @@
+{%- assign sid = 'sm-rail-' | append: section.id -%}
+<style>
+  #{{ sid }} { padding: 24px 0 6px; }
+  #{{ sid }} .sm-rail__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 0 16px; margin: 0 auto 16px; max-width: 1240px; }
+  #{{ sid }} .sm-rail__eyebrow { display: block; margin: 0 0 4px; font-size: 11px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: rgb(122, 90, 34); }
+  #{{ sid }} .sm-rail__title { margin: 0; font-family: var(--font-heading-family); font-size: 28px; font-weight: 600; line-height: 1.05; color: rgb(43, 15, 33); white-space: nowrap; }
+  #{{ sid }} .sm-rail__all { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; min-height: 40px; padding: 12px 0 2px; margin-bottom: 4px; border-bottom: 1px solid rgb(67, 11, 45); color: rgb(67, 11, 45); font-size: 13px; font-weight: 700; letter-spacing: .02em; text-decoration: none; }
+  #{{ sid }} .sm-rail__all svg { width: 14px; height: 14px; }
+  #{{ sid }} .sm-rail__track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 16px; overscroll-behavior-x: contain; touch-action: pan-x pan-y; padding: 4px 16px 10px; margin: 0 auto; max-width: 1240px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  #{{ sid }} .sm-rail__track::-webkit-scrollbar { display: none; }
+  #{{ sid }} .sm-rail__card { flex: 0 0 72px; display: flex; flex-direction: column; align-items: center; gap: 8px; scroll-snap-align: start; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  #{{ sid }} .sm-rail__pic { position: relative; display: block; width: 72px; height: 92px; border-radius: 36px 36px 12px 12px; overflow: hidden; background: rgb(234, 204, 197); box-shadow: 0 8px 18px rgba(67, 11, 45, .14); }
+  #{{ sid }} .sm-rail__pic::after { content: ""; position: absolute; inset: 3px; border-radius: 33px 33px 9px 9px; border: 1px solid rgba(255, 247, 240, .7); pointer-events: none; }
+  #{{ sid }} .sm-rail__pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #{{ sid }} .sm-rail__card[href*="hair-care"] img { object-position: 42% 35%; }
+  #{{ sid }} .sm-rail__card[href*="new-arrivals"] img { object-position: 78% 50%; }
+  #{{ sid }} .sm-rail__card[href*="special-offers"] img, #{{ sid }} .sm-rail__card[href*="makeup"] img { object-position: 50% 30%; }
+  #{{ sid }} .sm-rail__name { display: block; max-width: 100%; font-family: var(--font-heading-family); font-size: 16px; font-weight: 600; line-height: 1.15; color: rgb(43, 15, 33); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #{{ sid }} .sm-rail__count { display: block; margin-top: -6px; font-size: 11px; color: rgb(107, 88, 98); }
+  @media (min-width: 768px) {
+    #{{ sid }} .sm-rail__title { font-size: 36px; }
+    #{{ sid }} .sm-rail__card { flex-basis: 120px; }
+    #{{ sid }} .sm-rail__pic { width: 120px; height: 154px; border-radius: 60px 60px 16px 16px; }
+    #{{ sid }} .sm-rail__pic::after { border-radius: 57px 57px 13px 13px; }
+    #{{ sid }} .sm-rail__name { font-size: 18px; }
+  }
+  #{{ sid }} .sm-rail__bar { width: 46%; max-width: 240px; height: 4px; margin: 6px auto 0; border-radius: 4px; background: rgb(234, 220, 214); overflow: hidden; }
+  #{{ sid }} .sm-rail__thumb { width: 30%; height: 100%; border-radius: 4px; background: linear-gradient(90deg, rgb(217, 172, 104), rgb(184, 137, 63)); }
+</style>
+<section id="{{ sid }}" class="sm-rail">
+  <div class="sm-rail__head">
+    <div>
+      <span class="sm-rail__eyebrow">{{ section.settings.eyebrow }}</span>
+      <h2 class="sm-rail__title">{{ section.settings.title }}</h2>
+    </div>
+    <a class="sm-rail__all" href="{{ section.settings.all_link | default: routes.all_products_collection_url }}">
+      {{- section.settings.all_label -}}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+  <div class="sm-rail__track" data-sm-rail>
+    {%- for block in section.blocks -%}
+      {%- assign col = block.settings.collection -%}
+      {%- if col == blank -%}{%- continue -%}{%- endif -%}
+      {%- assign img = block.settings.image | default: col.image -%}
+      <a class="sm-rail__card" href="{{ col.url }}" {{ block.shopify_attributes }}>
+        <span class="sm-rail__pic">
+          {%- if img != blank -%}
+            {{ img | image_url: width: 300 | image_tag: loading: 'lazy', widths: '150, 220, 300', sizes: '(min-width: 768px) 120px, 72px', alt: '' }}
+          {%- endif -%}
+        </span>
+        <span class="sm-rail__name">{{ block.settings.label | default: col.title }}</span>
+        <span class="sm-rail__count">{{ col.products_count }} {{ col.products_count | pluralize: 'item', 'items' }}</span>
+      </a>
+    {%- endfor -%}
+  </div>
+  <div class="sm-rail__bar" aria-hidden="true"><div class="sm-rail__thumb"></div></div>
+</section>
+<script>
+  (function () {
+    var s = document.getElementById('{{ sid }}'); if (!s) return;
+    var t = s.querySelector('[data-sm-rail]'), th = s.querySelector('.sm-rail__thumb'), bar = s.querySelector('.sm-rail__bar');
+    function update() {
+      var max = t.scrollWidth - t.clientWidth;
+      if (max <= 2) { bar.style.display = 'none'; return; }
+      bar.style.display = '';
+      var w = Math.max(18, Math.min(100, (t.clientWidth / t.scrollWidth) * 100));
+      th.style.width = w + '%';
+      th.style.transform = 'translateX(' + ((t.scrollLeft / max) * ((100 - w) / w) * 100) + '%)';
+    }
+    var q = false; t.addEventListener('scroll', function () { if (q) return; q = true; requestAnimationFrame(function () { q = false; update(); }); }, { passive: true });
+    window.addEventListener('resize', update); update();
+  })();
+</script>
+{% schema %}
+{
+  "name": "Category rail",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Small label", "default": "Curated for you" },
+    { "type": "text", "id": "title", "label": "Heading", "default": "Popular Categories" },
+    { "type": "text", "id": "all_label", "label": "Link label", "default": "Explore all" },
+    { "type": "url", "id": "all_link", "label": "Link" }
+  ],
+  "blocks": [
+    { "type": "category", "name": "Category", "settings": [
+      { "type": "collection", "id": "collection", "label": "Collection" },
+      { "type": "image_picker", "id": "image", "label": "Image" },
+      { "type": "text", "id": "label", "label": "Label" }
+    ] }
+  ],
+  "presets": [{ "name": "Category rail" }]
+}
+{% endschema %}

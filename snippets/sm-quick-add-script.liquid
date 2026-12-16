@@ -1,0 +1,74 @@
+<script>
+  (() => {
+    if (window.__smQuickAdd) return; window.__smQuickAdd = true;
+    const CART = '{{ routes.cart_url }}';
+    const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+    let inCart = new Set();
+
+    /* Show "already in your cart" on card buttons and the product page button */
+    const mark = () => {
+      document.querySelectorAll('[data-sm-add]').forEach((b) => {
+        if (b.getAttribute('aria-busy')) return;
+        if (!b.dataset.smLabel) { b.dataset.smLabel = b.innerHTML; b.dataset.smAria = b.getAttribute('aria-label') || ''; }
+        const on = inCart.has(Number(b.dataset.smAdd));
+        if (on && !b.classList.contains('is-in-cart')) { b.classList.add('is-in-cart'); b.innerHTML = TICK + '<span class="visually-hidden">In your cart</span>'; b.setAttribute('aria-label', 'In your cart. Open cart'); }
+        if (!on && b.classList.contains('is-in-cart')) { b.classList.remove('is-in-cart'); b.innerHTML = b.dataset.smLabel; b.setAttribute('aria-label', b.dataset.smAria); }
+      });
+      document.querySelectorAll('product-form form, form[data-type="add-to-cart-form"]').forEach((f) => {
+        const id = f.querySelector('input[name="id"]'); const btn = f.querySelector('.product-form__submit'); if (!id || !btn || btn.disabled && !btn.classList.contains('sm-in-cart')) return;
+        const span = btn.querySelector('span') || btn;
+        if (!btn.dataset.smLabel) btn.dataset.smLabel = span.textContent.trim();
+        const on = inCart.has(Number(id.value));
+        if (on && !btn.classList.contains('sm-in-cart')) { btn.classList.add('sm-in-cart'); span.textContent = 'In your cart · View'; }
+        if (!on && btn.classList.contains('sm-in-cart')) { btn.classList.remove('sm-in-cart'); span.textContent = btn.dataset.smLabel; }
+      });
+    };
+    const load = () => fetch(CART + '.js', { headers: { Accept: 'application/json' } }).then((r) => r.json()).then((c) => {
+      inCart = new Set(c.items.map((i) => i.variant_id));
+      document.querySelectorAll('[data-sm-cart-count]').forEach((el) => { el.textContent = c.item_count; el.hidden = !c.item_count; });
+      mark();
+    }).catch(() => {});
+    window.smRefreshCart = () => {
+      fetch('/?sections=cart-icon-bubble').then((r) => r.json()).then((s) => {
+        const el = document.getElementById('cart-icon-bubble'); if (!el || !s['cart-icon-bubble']) return;
+        const d = new DOMParser().parseFromString(s['cart-icon-bubble'], 'text/html').querySelector('.shopify-section');
+        if (d) el.innerHTML = d.innerHTML;
+      }).catch(() => {});
+      load();
+    };
+
+    /* Tapping something already in the cart opens the cart */
+    document.addEventListener('click', (e) => {
+      const done = e.target.closest('.is-in-cart[data-sm-add], .product-form__submit.sm-in-cart');
+      if (done) { e.preventDefault(); e.stopImmediatePropagation(); location.href = CART; }
+    }, true);
+
+    document.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-sm-add]'); if (!btn || btn.disabled || btn.classList.contains('is-in-cart')) return;
+      e.preventDefault(); e.stopPropagation();
+      btn.disabled = true; btn.setAttribute('aria-busy', 'true'); btn.innerHTML = '<span class="sm-qa-spin" aria-hidden="true"></span><span class="visually-hidden">Adding</span>';
+      try {
+        const res = await fetch('{{ routes.cart_add_url }}.js', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ items: [{ id: Number(btn.dataset.smAdd), quantity: 1 }] }) });
+        if (!res.ok) throw new Error('add failed');
+        inCart.add(Number(btn.dataset.smAdd));
+        btn.disabled = false; btn.removeAttribute('aria-busy'); btn.classList.add('just-added');
+        mark(); setTimeout(() => btn.classList.remove('just-added'), 700);
+        window.smRefreshCart();
+        document.dispatchEvent(new CustomEvent('cart:updated', { bubbles: true }));
+      } catch (err) {
+        btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/></svg><span class="visually-hidden">Try again</span>';
+        setTimeout(() => { btn.disabled = false; btn.removeAttribute('aria-busy'); btn.innerHTML = btn.dataset.smLabel || ''; }, 1600);
+      }
+    });
+
+    let t; const soon = () => { clearTimeout(t); t = setTimeout(mark, 60); };
+    const start = () => {
+      load();
+      new MutationObserver(soon).observe(document.body, { childList: true, subtree: true });
+      document.addEventListener('change', (e) => { if (e.target.closest('variant-selects, product-form, .product-form')) setTimeout(mark, 300); });
+      if (window.subscribe && window.PUB_SUB_EVENTS) subscribe(PUB_SUB_EVENTS.cartUpdate, () => setTimeout(load, 150));
+      window.addEventListener('pageshow', (e) => { if (e.persisted) load(); });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  })();
+</script>

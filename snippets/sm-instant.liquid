@@ -1,0 +1,53 @@
+<script>
+  (function () {
+    var c = navigator.connection || {};
+    var fast = !c.saveData && (!c.effectiveType || c.effectiveType === '4g') && (!c.downlink || c.downlink >= 1.5);
+    var excl = ['/cart*', '/checkout*', '/account*', '/apps/*', '/search*', '/*\\?*'];
+    var base = [{ href_matches: '/*' }, { not: { href_matches: excl } }, { not: { selector_matches: '[target=_blank], [rel~=nofollow], [data-sm-add]' } }];
+    if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+      var rules = { prefetch: [{ source: 'document', where: { and: base }, eagerness: fast ? 'moderate' : 'conservative' }] };
+      if (fast) rules.prerender = [{ source: 'document', where: { and: base }, eagerness: 'conservative' }];
+      var add = function () { var s = document.createElement('script'); s.type = 'speculationrules'; s.textContent = JSON.stringify(rules); document.head.appendChild(s); };
+      if (document.readyState === 'complete') add(); else window.addEventListener('load', add);
+      return;
+    }
+    var done = {};
+    function warm(e) {
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a || a.target === '_blank' || a.origin !== location.origin) return;
+      var u = a.pathname + a.search;
+      if (done[u] || /^\/(cart|checkout|account|apps)/.test(a.pathname) || u === location.pathname + location.search) return;
+      done[u] = 1;
+      var l = document.createElement('link'); l.rel = 'prefetch'; l.href = u; l.as = 'document'; document.head.appendChild(l);
+    }
+    document.addEventListener('touchstart', warm, { passive: true, capture: true });
+    if (fast) document.addEventListener('mouseover', warm, { passive: true, capture: true });
+  })();
+</script>
+<script>
+  /* Infinite scroll: load the next page of products when the spinner comes near the screen */
+  (function () {
+    var busy = false, io;
+    function load(el) {
+      if (busy || !el.dataset.next) return; busy = true;
+      var url = el.dataset.next + (el.dataset.next.indexOf('?') > -1 ? '&' : '?') + 'section_id=' + el.dataset.section;
+      fetch(url).then(function (r) { return r.text(); }).then(function (html) {
+        var d = new DOMParser().parseFromString(html, 'text/html');
+        var g0 = document.getElementById('product-grid'), grid = (g0 && g0.tagName !== 'UL' && g0.querySelector('ul')) || g0, n0 = d.getElementById('product-grid'), ng = (n0 && n0.tagName !== 'UL' && n0.querySelector('ul')) || n0, items = ng ? [].slice.call(ng.children) : [];
+        items.forEach(function (li) { grid.appendChild(document.importNode(li, true)); });
+        var nx = d.querySelector('.sm-more');
+        if (nx && nx.dataset.next && items.length) { el.dataset.next = nx.dataset.next; busy = false; var r = el.getBoundingClientRect(); if (r.top < innerHeight + 900) load(el); }
+        else { el.remove(); if (io) io.disconnect(); }
+      }).catch(function () { busy = false; });
+    }
+    function init() {
+      var el = document.querySelector('.sm-more'); if (!el) return; el.dataset.armed = 1;
+      if ('IntersectionObserver' in window) { io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) load(el); }); }, { rootMargin: '0px 0px 900px 0px' }); io.observe(el); }
+      else window.addEventListener('scroll', function () { if (el.getBoundingClientRect().top < innerHeight + 900) load(el); }, { passive: true });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+    document.addEventListener('shopify:section:load', init);
+    /* re-arm after Dawn filters/sort re-render the grid */
+    new MutationObserver(function () { var el = document.querySelector('.sm-more'); if (el && !el.dataset.armed) { el.dataset.armed = 1; busy = false; init(); } }).observe(document.documentElement, { childList: true, subtree: true });
+  })();
+</script>

@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "main": {
+      "type": "sm-visit-shop",
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

@@ -1,0 +1,18 @@
+<script>
+  /* Wishlist saved on the phone (no account needed) */
+  (function () {
+    var KEY = 'sm-wishlist';
+    function get() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } }
+    function set(l) { try { localStorage.setItem(KEY, JSON.stringify(l)); } catch (e) {} }
+    function paint() { var l = get(); document.querySelectorAll('[data-sm-wish]').forEach(function (b) { var on = l.indexOf(b.dataset.smWish) > -1; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-sm-wish]'); if (!b) return;
+      e.preventDefault(); var l = get(), h = b.dataset.smWish, i = l.indexOf(h);
+      if (i > -1) l.splice(i, 1); else l.unshift(h);
+      set(l); paint();
+    });
+    window.smWishlist = get;
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint); else paint();
+    new MutationObserver(function () { clearTimeout(window.__smWt); window.__smWt = setTimeout(paint, 120); }).observe(document.documentElement, { childList: true, subtree: true });
+  })();
+</script>

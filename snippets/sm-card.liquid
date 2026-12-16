@@ -1,0 +1,71 @@
+{%- comment -%} Samaan product card. Params: product, lazy_load {%- endcomment -%}
+{%- liquid
+  assign v = product.selected_or_first_available_variant
+  assign img = product.featured_media.preview_image
+  assign sm_h = product.collections | map: 'handle' | join: ','
+  assign cat = ''
+  if sm_h contains 'kitchen'
+    assign cat = 'Kitchen'
+  elsif sm_h contains 'hair'
+    assign cat = 'Hair care'
+  elsif sm_h contains 'beauty'
+    assign cat = 'Beauty'
+  elsif sm_h contains 'home'
+    assign cat = 'Home'
+  endif
+  assign off = 0
+  if product.compare_at_price > product.price and product.available
+    assign off = product.compare_at_price | minus: product.price | times: 100 | divided_by: product.compare_at_price
+  endif
+-%}
+<div class="sm-card{% unless product.available %} is-soldout{% endunless %}">
+  <div class="sm-card__media">
+    <a href="{{ product.url }}" class="media sm-card__img" tabindex="-1" aria-hidden="true">
+      {%- if img -%}
+        {%- if lazy_load == false -%}
+          {{ img | image_url: width: 600 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '180, 260, 360, 450, 600', sizes: '(min-width: 990px) 280px, (min-width: 750px) 33vw, calc(50vw - 24px)', alt: img.alt | default: product.title }}
+        {%- else -%}
+          {{ img | image_url: width: 600 | image_tag: loading: 'lazy', widths: '180, 260, 360, 450, 600', sizes: '(min-width: 990px) 280px, (min-width: 750px) 33vw, calc(50vw - 24px)', alt: img.alt | default: product.title }}
+        {%- endif -%}
+      {%- else -%}
+        {{ 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
+      {%- endif -%}
+    </a>
+    <button type="button" class="sm-heart" data-sm-wish="{{ product.handle }}" aria-label="Save {{ product.title | escape }} to wishlist" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+    </button>
+    <div class="sm-card__badges">
+      {%- unless product.available -%}<span class="sm-badge sm-badge--out">Sold out</span>{%- endunless -%}
+      {%- if off > 0 -%}<span class="sm-badge sm-badge--sale">-{{ off }}%</span>{%- endif -%}
+    </div>
+    {%- if product.available -%}
+      {% render 'sm-wa-ask', product: product, is_card: true %}
+    {%- endif -%}
+  </div>
+  <div class="sm-card__info">
+    {%- if cat != '' -%}<span class="sm-card__cat">{{ cat }}</span>{%- endif -%}
+    <h3 class="sm-card__title"><a href="{{ product.url }}" class="full-unstyled-link">{{ product.title | escape }}</a></h3>
+    {% render 'sm-stars', product: product %}
+    {%- if product.available -%}
+      <div class="sm-card__row">
+        <div class="sm-card__price">
+          <span class="sm-card__now">{{ product.price | money_without_trailing_zeros }}</span>
+          {%- if off > 0 -%}<s class="sm-card__was">{{ product.compare_at_price | money_without_trailing_zeros }}</s>{%- endif -%}
+        </div>
+        {%- if product.has_only_default_variant -%}
+          <button type="button" class="sm-add" data-sm-add="{{ v.id }}" aria-label="Add {{ product.title | escape }} to cart">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/><path d="M12 11.5v5M9.5 14h5"/></svg>
+            <span class="visually-hidden">Add to cart</span>
+          </button>
+        {%- else -%}
+          <a class="sm-add" href="{{ product.url }}" aria-label="Choose options for {{ product.title | escape }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        {%- endif -%}
+      </div>
+    {%- else -%}
+      <div class="sm-card__price"><span class="sm-card__now">{{ product.price | money_without_trailing_zeros }}</span></div>
+      {% render 'sm-wa-ask', product: product, is_card: true, notify: true %}
+    {%- endif -%}
+  </div>
+</div>

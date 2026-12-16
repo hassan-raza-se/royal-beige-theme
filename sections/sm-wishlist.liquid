@@ -1,0 +1,23 @@
+<section class="page-width sm-wl">
+  <h1 class="sm-sec-title" style="margin-top: 22px;">{{ section.settings.title }}</h1>
+  <ul class="sm-grid" id="smWlGrid" role="list"></ul>
+  <div class="sm-wl-empty" id="smWlEmpty" hidden>
+    <p>Tap the heart on any product to save it here.</p>
+    <a href="{{ routes.all_products_collection_url }}">Browse products</a>
+  </div>
+</section>
+<script>
+  (function () {
+    var g = document.getElementById('smWlGrid'), e = document.getElementById('smWlEmpty');
+    var l = []; try { l = JSON.parse(localStorage.getItem('sm-wishlist')) || []; } catch (x) {}
+    if (!l.length) { e.hidden = false; return; }
+    Promise.all(l.slice(0, 40).map(function (h) { return fetch('/products/' + encodeURIComponent(h) + '?view=sm-card').then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }); })).then(function (cards) {
+      var n = 0; cards.forEach(function (c) { if (!c.trim()) return; var li = document.createElement('li'); li.innerHTML = c; g.appendChild(li); n++; });
+      if (!n) e.hidden = false;
+      document.addEventListener('click', function (ev) { var b = ev.target.closest('#smWlGrid [data-sm-wish]'); if (b) setTimeout(function () { if (!b.classList.contains('is-on')) { var li = b.closest('li'); if (li) li.remove(); if (!g.children.length) e.hidden = false; } }, 0); });
+    });
+  })();
+</script>
+{% schema %}
+{ "name": "Wishlist", "settings": [{ "type": "text", "id": "title", "label": "Heading", "default": "Your wishlist" }], "presets": [{ "name": "Wishlist" }] }
+{% endschema %}

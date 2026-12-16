@@ -37,7 +37,7 @@
         <div class="sm-hc__media">
           {%- if block.settings.image != blank -%}
             {%- if forloop.first and section.settings.is_first -%}
-              {{ block.settings.image | image_url: width: 1400 | image_tag: loading: 'eager', fetchpriority: 'high', preload: true, style: img_style, sizes: '(min-width: 1232px) 1200px, (min-width: 768px) calc(100vw - 32px), 75vw', widths: '400, 600, 800, 1000, 1400', alt: block.settings.heading }}
+              {{ block.settings.image | image_url: width: 1400 | image_tag: loading: 'eager', fetchpriority: 'high', style: img_style, sizes: '(min-width: 1232px) 1200px, (min-width: 768px) calc(100vw - 32px), 75vw', widths: '400, 600, 800, 1000, 1400', alt: block.settings.heading }}
             {%- else -%}
               {{ block.settings.image | image_url: width: 1400 | image_tag: loading: 'lazy', style: img_style, sizes: '(min-width: 1232px) 1200px, (min-width: 768px) calc(100vw - 32px), 75vw', widths: '400, 600, 800, 1000, 1400', alt: block.settings.heading }}
             {%- endif -%}

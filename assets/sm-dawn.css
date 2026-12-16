@@ -187,3 +187,32 @@ h1, h2, h3, .h0, .h1, .h2, .h3 { letter-spacing: 0; }
   .header__heading, .header > .header__heading-link { grid-area: heading; justify-self: center; }
   .header__icons { grid-area: icons; justify-self: end; }
 }
+/* ===== Desktop and tablet: one content width for every section, matching the product grid ===== */
+@media screen and (min-width: 750px) {
+  [id^="sm-hc-"] { padding-left: 0 !important; padding-right: 0 !important; }
+  [id^="sm-hc-"] .sm-hc__track,
+  [id^="sm-rail-"] .sm-rail__head,
+  [id^="sm-rail-"] .sm-rail__track,
+  [id^="sm-pr-"] { width: min(110rem, calc(100% - 10rem)) !important; max-width: none !important; margin-left: auto !important; margin-right: auto !important; padding-left: 0 !important; padding-right: 0 !important; }
+  [id^="sm-hc-"] .sm-hc__dots { width: min(110rem, calc(100% - 10rem)); margin-left: auto; margin-right: auto; }
+}
+@media screen and (min-width: 990px) {
+  /* categories spread across the full width as tall arches */
+  [id^="sm-rail-"] .sm-rail__track { display: grid !important; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 28px !important; overflow: visible !important; scroll-snap-type: none !important; }
+  [id^="sm-rail-"] .sm-rail__card { flex: none !important; width: auto !important; min-width: 0; }
+  [id^="sm-rail-"] .sm-rail__pic { width: 100% !important; max-width: 168px; height: auto !important; aspect-ratio: 120 / 154; border-radius: 999px 999px 18px 18px !important; }
+  [id^="sm-rail-"] .sm-rail__pic::after { border-radius: 999px 999px 15px 15px !important; }
+  [id^="sm-rail-"] .sm-rail__pic img { width: 100%; height: 100%; object-fit: cover; }
+  [id^="sm-rail-"] .sm-rail__name { font-size: 20px; }
+  [id^="sm-rail-"] .sm-rail__bar { display: none !important; }
+  /* header: logo left, menu on one line, icons right */
+  .header__inline-menu .list-menu--inline { flex-wrap: nowrap; justify-content: center; gap: 0 4px; }
+  .header__menu-item { font-size: 14.5px; font-weight: 500; white-space: nowrap; padding: 1.2rem 1.2rem; }
+  .header__menu-item:hover span, .header__active-menu-item { text-decoration-color: rgb(217, 172, 104); }
+  .header__heading-link .sm-mark { width: 58px; }
+}
+/* small laptops: keep the one-line menu inside the screen */
+@media screen and (min-width: 990px) and (max-width: 1199px) {
+  .header__menu-item { font-size: 13.5px; padding: 1.2rem 0.7rem; }
+  .header__inline-menu .list-menu--inline { gap: 0; }
+}

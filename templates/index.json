@@ -123,7 +123,7 @@
       "type": "sm-product-tabs",
       "settings": {
         "title": "Popular Products",
-        "limit": 6
+        "limit": 8
       },
       "blocks": {
         "t1": {

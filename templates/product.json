@@ -34,11 +34,20 @@
           "settings": {
             "share_label": "Share"
           }
+        },
+        "sm_low_stock": {
+          "type": "inventory",
+          "settings": {
+            "text_style": "body",
+            "inventory_threshold": 4,
+            "show_inventory_quantity": true
+          }
         }
       },
       "block_order": [
         "title",
         "price",
+        "sm_low_stock",
         "variant_picker",
         "quantity_selector",
         "buy_buttons",

@@ -331,7 +331,8 @@ cart-items .cart-item cart-remove-button .button:hover { color: rgb(67, 11, 45);
   body:has(main cart-items .cart-item) .cart__footer .cart__ctas { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; margin: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); background: rgb(255, 247, 240); border-top: 1px solid rgb(243, 228, 221); box-shadow: 0 -8px 24px rgba(67, 11, 45, .08); }
   body:has(main cart-items .cart-item) .cart__footer .cart__ctas .es-popup-button { min-height: 52px !important; }
   body:has(main cart-items .cart-item) .cart__footer .cart__ctas::after { margin-top: 8px; }
-  body:has(main cart-items .cart-item) main#MainContent { padding-bottom: 110px; }
+  body:has(main cart-items .cart-item) .cart__footer.isolate { z-index: auto; }
+  body:has(main cart-items .cart-item) { padding-bottom: 112px; }
   cart-items .title-wrapper-with-link .title { font-size: 30px; }
 }
 /* slide-in cart panel: hide the bottom menu while it is open; keep prices on one line */
@@ -369,3 +370,110 @@ cart-items .cart-item__details .product-option { font-size: 13px !important; }
 }
 /* EasySell order form: calm plum button, no wobble */
 #es-form-button, .es-cta-btn, .cart-shaker { animation: none !important; transform: none !important; }
+/* cart page on phones: name gets the full width; quantity, remove and line total share one row */
+cart-items .price, cart-drawer .price, .cart__footer .totals__total-value { letter-spacing: 0; }
+@media screen and (max-width: 749px) {
+  cart-items .cart__items { padding: 2px 16px; }
+  cart-items .cart-item { grid-template-columns: 84px minmax(0, 1fr); grid-template-areas: "media details" "media total" "media qty"; column-gap: 14px; row-gap: 8px; padding: 16px 0; align-items: start; }
+  cart-items .cart-item__details > .product-option:has(.price) { display: none; }
+  cart-items .cart-item__media { width: 84px !important; }
+  cart-items .cart-item__image-container, cart-items .cart-item__link { width: 84px; }
+  cart-items .cart-item__image { width: 84px !important; max-width: 84px !important; height: 84px !important; object-fit: cover; }
+  cart-items .cart-item__details { min-width: 0; }
+  cart-items .cart-item__name { font-size: 15px; line-height: 1.35; }
+  cart-items .cart-item__details .product-option { margin-top: 4px; }
+  cart-items .cart-item__details .product-option, cart-items .cart-item__details .price { font-size: 13px !important; }
+  cart-items .cart-item__totals { align-self: start; text-align: left !important; }
+  cart-items .cart-item__totals .cart-item__price-wrapper { justify-content: flex-start; text-align: left; }
+  cart-items .cart-item__totals .price { font-size: 16px; }
+  cart-items .cart-item__totals .cart-item__discounted-prices, cart-items .cart-item__totals .cart-item__old-price { font-size: 12px; }
+  cart-items .cart-item .quantity { width: 106px; height: 38px; min-height: 38px; }
+  cart-items .cart-item .quantity__button { width: 34px; }
+  cart-items .cart-item cart-remove-button .button { width: 36px; height: 36px; min-width: 36px; }
+  cart-items .cart-item__quantity-wrapper { gap: 2px !important; }
+}
+/* product page: readable "Adding to cart" state instead of a bare spinner */
+.product-form__submit.sm-adding { color: rgb(67, 11, 45) !important; }
+.product-form__submit.sm-adding > span { visibility: visible !important; opacity: 1 !important; }
+.product-form__submit.sm-adding .loading__spinner { display: none !important; }
+/* slimmer header: smaller logo, less padding */
+.header-wrapper .header__heading-link { padding: 2px; }
+@media screen and (max-width: 989px) {
+  .header-wrapper .header { padding-top: 5px; padding-bottom: 5px; }
+  .header-wrapper .header__heading-link .sm-mark, .header-wrapper .header__heading .sm-mark { width: 46px; }
+}
+@media screen and (min-width: 990px) {
+  .header-wrapper .header__heading-link .sm-mark { width: 58px; }
+}
+/* ===== EasySell order form in the Royal Beige style ===== */
+#easysell-modal { background: rgba(43, 15, 33, .55) !important; backdrop-filter: blur(2px); }
+#easysell-modal .es-modal-content { background: rgb(255, 247, 240) !important; border-radius: 22px !important; border: 0 !important; box-shadow: 0 24px 60px rgba(43, 15, 33, .28) !important; }
+#easysell, #easysell .es-form-container { font-family: var(--font-body-family) !important; color: rgb(43, 15, 33) !important; }
+#easysell .es-form-container { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 18px 16px 20px !important; }
+#easysell .es-form { display: flex !important; flex-direction: column; gap: 14px; }
+#easysell .es-form > * { margin: 0 !important; }
+/* City before Province */
+#easysell .es-form > .es-province-group { order: 2; }
+#easysell .es-form > .es-province-group ~ * { order: 3; }
+#easysell .es-form > .es-province-group ~ .es-city-group { order: 1; }
+/* header */
+#easysell .es-form-header { align-items: flex-start !important; padding: 0 0 12px !important; border-bottom: 1px solid rgb(236, 214, 205); }
+#easysell .es-form-header .flex-fill > div { text-align: left !important; font-family: var(--font-heading-family) !important; font-weight: 600 !important; font-size: 24px !important; line-height: 1.15; color: rgb(43, 15, 33) !important; margin: 0 !important; }
+#easysell .es-form-header .sm-es-sub { display: block; margin-top: 4px; font-family: var(--font-body-family); font-size: 13px; font-weight: 500; color: rgba(43, 15, 33, .62); }
+#easysell .es-form-header .close-icon { display: inline-flex; width: 36px; height: 36px; align-items: center; justify-content: center; border-radius: 50%; background: white; border: 1px solid rgb(236, 214, 205); color: rgb(67, 11, 45); font-size: 14px; cursor: pointer; }
+/* items */
+#easysell .es-cart_content-group > div { background: white; border: 1px solid rgb(243, 228, 221); border-radius: 16px; padding: 4px 12px; }
+#easysell .es-line-item { padding: 12px 0 !important; border: 0 !important; border-bottom: 1px solid rgb(243, 228, 221) !important; gap: 4px; }
+#easysell .es-line-item:last-child { border-bottom: 0 !important; }
+#easysell .es-line-item > .mx-2:first-child { margin-left: 0 !important; }
+#easysell .es-image-container, #easysell .es-image { width: 56px !important; height: 56px !important; border-radius: 12px !important; object-fit: cover; }
+#easysell .quantity-badge { background: rgb(67, 11, 45) !important; color: white !important; font-size: 11px !important; font-weight: 700; min-width: 20px; height: 20px; line-height: 20px !important; padding: 0 5px !important; border-radius: 999px !important; border: 2px solid white; }
+#easysell .es-product-title { font-family: var(--font-body-family) !important; font-weight: 600 !important; font-size: 14px !important; line-height: 1.35 !important; color: rgb(43, 15, 33) !important; letter-spacing: 0 !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal !important; }
+#easysell .es-product-title-link { text-decoration: none !important; }
+#easysell .es-p-price, #easysell .es-p-price * { font-size: 14px !important; font-weight: 700 !important; color: rgb(67, 11, 45) !important; letter-spacing: 0 !important; }
+#easysell .es-close { color: rgba(43, 15, 33, .35) !important; font-size: 20px !important; padding: 0 2px 0 6px !important; cursor: pointer; }
+/* totals */
+#easysell .total-container { background: white !important; border: 1px solid rgb(243, 228, 221) !important; border-radius: 16px !important; padding: 8px 14px !important; margin: 0 !important; color: rgb(43, 15, 33) !important; }
+#easysell .total-container .label-title, #easysell .total-container .label-value { font-size: 14px !important; color: rgba(43, 15, 33, .75) !important; letter-spacing: 0 !important; }
+#easysell .total-container .label-value { font-weight: 600 !important; color: rgb(43, 15, 33) !important; }
+#easysell .es-total-line { border-top: 1px dashed rgb(236, 214, 205) !important; padding-top: 10px !important; margin-top: 6px !important; font-size: 15px !important; }
+#easysell .es-total-line .total-value, #easysell .es-total-line .total-value * { font-size: 20px !important; font-weight: 800 !important; color: rgb(67, 11, 45) !important; letter-spacing: 0 !important; }
+#easysell .es-shipping-line .label-value span { color: rgb(46, 125, 79) !important; font-weight: 700 !important; }
+/* shipping choice (shown only when there is a real choice) */
+#easysell .es-shipping_options-group .fw-bold.mb-2 { font-size: 13px !important; letter-spacing: .02em; }
+#easysell .shipping-container { border-radius: 14px !important; overflow: hidden; border: 1px solid rgb(236, 214, 205) !important; background: white !important; }
+#easysell .shipping-line { border: 0 !important; background: white !important; padding: 12px 14px !important; }
+#easysell .es-radio { accent-color: rgb(67, 11, 45); width: 18px; height: 18px; margin-right: 10px; }
+#easysell .shipping-name { font-size: 14px !important; color: rgb(43, 15, 33) !important; }
+/* fields */
+#easysell .es-label-column, #easysell .es-input-column { width: 100% !important; flex: 0 0 100% !important; max-width: 100% !important; padding: 0 !important; }
+#easysell .row { margin: 0 !important; display: block !important; }
+#easysell .es-label { font-family: var(--font-body-family) !important; font-size: 13.5px !important; font-weight: 600 !important; color: rgb(43, 15, 33) !important; letter-spacing: .01em !important; margin: 0 0 6px !important; padding: 0 !important; }
+#easysell .es-label .text-danger { color: rgb(190, 146, 78) !important; }
+#easysell .es-input-group { border: 1px solid rgb(236, 214, 205) !important; border-radius: 14px !important; background: white !important; overflow: hidden; transition: border-color .15s, box-shadow .15s; }
+#easysell .es-input-group:focus-within, #easysell .es-select:focus { border-color: rgb(67, 11, 45) !important; box-shadow: 0 0 0 3px rgba(67, 11, 45, .1) !important; }
+#easysell .es-input-group-text { background: transparent !important; border: 0 !important; color: rgb(190, 146, 78) !important; padding: 0 4px 0 14px !important; font-size: 17px !important; min-width: 0 !important; width: auto !important; }
+#easysell .es-input-group .es-form-control, #easysell .es-input-group .es-input { border: 0 !important; box-shadow: none !important; background: transparent !important; }
+#easysell .es-input, #easysell .es-select { min-height: 50px !important; height: 50px; font-family: var(--font-body-family), 'Noto Nastaliq Urdu', sans-serif !important; font-size: 15px !important; color: rgb(43, 15, 33) !important; padding: 0 14px !important; }
+#easysell .es-select { border: 1px solid rgb(236, 214, 205) !important; border-radius: 14px !important; background-color: white !important; width: 100%; }
+#easysell .es-input::placeholder { color: rgba(43, 15, 33, .42) !important; font-size: 14px; }
+#easysell .es-error, #easysell .es-errors { color: rgb(176, 42, 55) !important; font-size: 12.5px !important; }
+/* share location */
+#easysell .sm-loc { margin-top: 10px; }
+#easysell .sm-loc__btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; border-radius: 14px; border: 1.5px dashed rgb(190, 146, 78); background: rgb(250, 240, 226); color: rgb(67, 11, 45); font: 600 14px var(--font-body-family); cursor: pointer; }
+#easysell .sm-loc__btn svg { width: 18px; height: 18px; flex: none; }
+#easysell .sm-loc.is-on .sm-loc__btn { border-style: solid; border-color: rgb(46, 125, 79); background: rgb(234, 245, 238); color: rgb(30, 98, 60); }
+#easysell .sm-loc__msg { margin: 6px 2px 0; font-size: 12.5px; line-height: 1.45; color: rgba(43, 15, 33, .7); }
+#easysell .sm-loc__msg a { color: rgb(67, 11, 45); font-weight: 600; }
+/* order button */
+#easysell #es-form-button, #easysell .es-cta-btn { width: 100% !important; min-height: 56px !important; font-family: var(--font-body-family) !important; font-weight: 700 !important; font-size: 16px !important; letter-spacing: .01em !important; }
+#easysell .es-cta-group::after { content: "Pay in cash when your parcel arrives \00B7  7-day exchange"; display: block; text-align: center; margin-top: 10px; font-size: 12.5px; color: rgba(43, 15, 33, .6); }
+#easysell, #easysell * { letter-spacing: 0 !important; }
+#easysell .es-label { letter-spacing: .01em !important; }
+/* low stock: shown only when fewer than 5 are left */
+.product__inventory.sm-low:empty { display: none; }
+.product__inventory.sm-low { display: inline-flex; align-items: center; gap: 8px; margin: 6px 0 2px; padding: 7px 14px; border-radius: 999px; background: rgb(253, 236, 228); color: rgb(150, 52, 30); font-size: 13.5px; font-weight: 700; letter-spacing: 0; }
+.sm-low__dot { width: 8px; height: 8px; border-radius: 50%; background: rgb(214, 84, 48); box-shadow: 0 0 0 0 rgba(214, 84, 48, .5); animation: smLowPulse 1.6s ease-out infinite; }
+.sm-low__hint { font-weight: 500; opacity: .85; }
+@keyframes smLowPulse { 70% { box-shadow: 0 0 0 7px rgba(214, 84, 48, 0); } 100% { box-shadow: 0 0 0 0 rgba(214, 84, 48, 0); } }
+@media (prefers-reduced-motion: reduce) { .sm-low__dot { animation: none; } }

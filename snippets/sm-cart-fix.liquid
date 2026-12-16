@@ -41,8 +41,45 @@
         });
       });
     }
+    /* order form: friendlier title, one shipping line hidden, share-location button */
+    var PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+    function setVal(el, v) { if (!el) return; var d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value'); d.set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
+    function shareLoc(box) {
+      var btn = box.querySelector('.sm-loc__btn'), msg = box.querySelector('.sm-loc__msg');
+      if (!navigator.geolocation) { msg.textContent = 'Your browser cannot share location. Please type your full address.'; return; }
+      btn.disabled = true; btn.lastChild.textContent = 'Finding your location\u2026';
+      navigator.geolocation.getCurrentPosition(function (p) {
+        var lat = p.coords.latitude.toFixed(6), lng = p.coords.longitude.toFixed(6), link = 'https://maps.google.com/?q=' + lat + ',' + lng;
+        window.__smLoc = link;
+        var lm = document.querySelector('#easysell input[name="text9753"]') || document.querySelector('#easysell input[name="note"]');
+        if (lm) { var cur = (lm.value || '').replace(/\s*\u00b7?\s*Location: https:\/\/maps\.google\.com\/\?q=[-0-9.,]+/g, '').trim(); setVal(lm, (cur ? cur + ' \u00b7 ' : '') + 'Location: ' + link); }
+        fetch('/cart/update.js', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ attributes: { 'Customer location': link } }) }).catch(function () {});
+        box.classList.add('is-on'); btn.disabled = false; btn.lastChild.textContent = 'Location attached \u2713';
+        msg.innerHTML = 'Our rider will see your exact spot (accurate to about ' + Math.round(p.coords.accuracy) + ' m). <a href="' + link + '" target="_blank" rel="noopener">Check on map</a>';
+      }, function (er) {
+        btn.disabled = false; btn.lastChild.textContent = 'Share my live location';
+        msg.textContent = er && er.code === 1 ? 'Location is blocked. Allow location for samaan.shop in your browser, or just type your address.' : 'Could not get your location. Please try again, or type your address.';
+      }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+    }
+    function form() {
+      var es = document.getElementById('easysell'); if (!es) return;
+      var t = es.querySelector('.es-form-header .flex-fill > div');
+      if (t && !t.querySelector('.sm-es-sub')) { t.textContent = 'Complete your order'; var s = document.createElement('span'); s.className = 'sm-es-sub'; s.textContent = 'Cash on delivery \u00b7 we confirm by phone'; t.appendChild(s); }
+      if (t) { t.style.setProperty('text-align', 'left', 'important'); t.style.setProperty('font-size', '24px', 'important'); }
+      var cta = es.querySelector('#es-form-button .es-button-content span');
+      if (cta && cta.firstChild && cta.firstChild.nodeType === 3 && /buy it now/i.test(cta.firstChild.data)) cta.firstChild.data = 'Confirm order \u00b7 ';
+      var sg = es.querySelector('.es-shipping_options-group');
+      if (sg) { var vis = [].filter.call(sg.querySelectorAll('.shipping-line'), function (l) { return l.parentElement.style.display !== 'none'; }); sg.style.setProperty('display', vis.length > 1 ? '' : 'none', vis.length > 1 ? '' : 'important'); }
+      var ag = es.querySelector('.es-address-group');
+      if (ag && !ag.querySelector('.sm-loc')) {
+        var box = document.createElement('div'); box.className = 'sm-loc' + (window.__smLoc ? ' is-on' : '');
+        box.innerHTML = '<button type="button" class="sm-loc__btn">' + PIN + '<span>' + (window.__smLoc ? 'Location attached \u2713' : 'Share my live location') + '</span></button><p class="sm-loc__msg">' + (window.__smLoc ? 'Your location is attached to this order.' : 'Optional \u2013 helps our rider find you faster.') + '</p>';
+        box.querySelector('button').addEventListener('click', function () { shareLoc(box); });
+        ag.appendChild(box);
+      }
+    }
     var q = false;
-    function queue() { if (q) return; q = true; requestAnimationFrame(function () { q = false; fix(); }); }
+    function queue() { if (q) return; q = true; requestAnimationFrame(function () { q = false; fix(); form(); }); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fix); else fix();
     new MutationObserver(queue).observe(document.documentElement, { childList: true, subtree: true });
   })();

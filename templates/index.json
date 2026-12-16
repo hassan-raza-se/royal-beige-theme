@@ -12,25 +12,25 @@
         "s1": {
           "type": "slide",
           "settings": {
-            "image": "shopify://shop_images/samaan-slide-home.jpg",
+            "image": "shopify://shop_images/samaan-slide-kitchen3.jpg",
             "eyebrow": "Cash on delivery",
             "heading": "Home & Kitchen Collection",
             "text": "Stylish living, happier you",
             "button_label": "Shop now",
             "link": "shopify://collections/kitchen-collection",
-            "focus": "78% 55%"
+            "focus": "62% 45%"
           }
         },
         "s2": {
           "type": "slide",
           "settings": {
-            "image": "shopify://shop_images/samaan-slide-beauty2.jpg",
+            "image": "shopify://shop_images/samaan-slide-beauty3.jpg",
             "eyebrow": "Beauty & Hair",
             "heading": "Your Beauty Essentials",
             "text": "Salon-style care, at home",
             "button_label": "Shop now",
             "link": "shopify://collections/makeup-skincare-products",
-            "focus": "70% 35%"
+            "focus": "66% 50%"
           }
         },
         "s3": {

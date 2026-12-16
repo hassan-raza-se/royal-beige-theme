@@ -1563,5 +1563,19 @@
         "label": "t:settings_schema.customer_accounts.settings.customer_account_menu.label"
       }
     ]
+  },
+  {
+    "name": "Speed",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Pick the same picture as the first slide on the home page. It then starts downloading before anything else, so the home page shows its main picture sooner."
+      },
+      {
+        "type": "image_picker",
+        "id": "sm_lcp_image",
+        "label": "Home page first slide picture"
+      }
+    ]
   }
 ]

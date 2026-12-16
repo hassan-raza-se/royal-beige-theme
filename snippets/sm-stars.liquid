@@ -7,7 +7,8 @@
     assign sm_pct = sm_rating.rating | times: 100.0 | divided_by: sm_max | round: 1
   endif
 -%}
-<div class="sm-stars{% if sm_count == 0 %} sm-stars--empty{% endif %}">
+{%- if sm_count > 0 -%}
+<div class="sm-stars">
   <span class="sm-stars__bar" aria-hidden="true">★★★★★<span class="sm-stars__fill" style="width: {{ sm_pct }}%;">★★★★★</span></span>
   {%- if sm_count > 0 -%}
     <span class="sm-stars__text">{{ sm_rating.rating | round: 1 }} <span class="sm-stars__count">({{ sm_count }})</span></span>
@@ -16,3 +17,4 @@
     <span class="sm-stars__text sm-stars__count">No reviews</span>
   {%- endif -%}
 </div>
+{%- endif -%}
